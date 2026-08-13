@@ -1,0 +1,53 @@
+﻿domaine;parametre;valeur_actuelle;valeur_voulue;pourquoi
+Identité;Genre;jeu de rôle au tour par tour, solo;;Le joueur choisit un sort, le moteur avance d'un tour.
+Identité;Plateforme;navigateur + application installable (PWA);;Aucune dépendance : le jeu tourne au double-clic.
+Identité;Langue;français;;Textes, code et commentaires.
+Identité;Sauvegarde;localStorage, cloud optionnel;;Jouable sans compte : c'était la condition de départ.
+Personnages;Nombre de héros;5;;Cinq façons de jouer, aucune mauvaise.
+Personnages;Caractéristiques;8;;Chacune doit changer quelque chose de visible en combat.
+Personnages;Tirage au niveau 1;base ± spread par classe;;Deux personnages de la même classe diffèrent.
+Personnages;Points libres par niveau;8;;La personnalisation se joue là.
+Personnages;Valeur d'un point de vitalité;5;;Les autres caractéristiques valent 1.
+Progression;Niveau maximum;100;;Le grimoire va jusque-là.
+Progression;Courbe d'XP;60 × niveau^1.30;;Une puissance, pas une géométrique : sinon le niveau 100 est hors d'atteinte.
+Progression;XP totale 1 → 100;1 026 622;;Environ 900 combats avec des adversaires adaptés.
+Progression;Un sort tous les N niveaux;5;;Monter de niveau ne doit pas être que des chiffres qui grossissent.
+Progression;Sorts connus au maximum;24;;4 au départ + 20 appris.
+Progression;Sorts emportés au combat;6;;On ne choisit plus rien quand on a tout.
+Éléments;Nombre d'éléments;5;;Cycle fermé : chacun a une proie et un prédateur.
+Éléments;Cycle;feu → herbe → terre → électrique → vent → feu;;Une seule relation à retenir, lisible dans les deux sens.
+Éléments;Multiplicateur avantage;1.35;;L'élément module le coup, il ne le décide pas.
+Éléments;Multiplicateur désavantage;0.75;;Un mauvais appariement se rattrape en jouant mieux.
+Éléments;Type d'une attaque;déduit de la caractéristique qui porte le coup;;Défense/force → terre, agilité/vitesse → vent, chance → électrique, intelligence → feu, sagesse → herbe.
+Combat;Renforcement : gain;30 %;;Toujours appliqué à la valeur de base : jamais de spirale.
+Combat;Renforcement : durée;3 tours;;Modulée par la sagesse.
+Combat;Renforcement : cumul maximum;2;;Au-delà, on rafraîchit la durée.
+Combat;Seuil pour rejouer;vitesse ≥ 4× celle de l'adversaire;;Garanti, pas un jet de dés.
+Combat;Esquive;plafonnée à 38 %;;Sinon l'agilité rendrait invincible.
+Combat;Critique;plafonné à 55 %;;La sagesse de la cible en retire une part.
+Combat;Atténuation de l'armure;courbe : de 5 à 15 change beaucoup, de 50 à 60 presque rien;;Empiler une seule caractéristique ne doit pas suffire.
+Combat;Recharges;2 à 8 tours selon la puissance;;Un sort plus fort que les autres ne peut pas être le seul qu'on lance.
+Équipe;Combattants maximum;3;;Le joueur plus deux compagnons.
+Équipe;Puissance d'un compagnon;80 % du héros;;Une aide, pas un remplaçant.
+Équipe;Déblocage;après la 3ᵉ région (Arène Enflammée);;D'abord apprendre à se débrouiller seul.
+Équipe;Ciblage des boss;le plus faible, 2 fois sur 3;;Un ciblage parfait effacerait le Mage au premier tour.
+Monde;Régions;5;;Franchies quand chacune de leurs créatures est tombée une fois.
+Monde;Terres de butin;4;;Ouvertes ensemble, après les cinq régions.
+Monde;Créatures;23;;Chacune met une faiblesse précise à l'épreuve.
+Monde;Boss;4;;Rendez-vous fixes : ils ne grandissent pas avec le joueur.
+Monde;Équipe exigée par les boss;Carapaçon : 2 | Le Meutier : 2 | Epseinubul : 3 | Asablok : 3;;Pas une barrière artificielle : le solo est perdu d'avance.
+Monde;Mise à l'échelle des créatures;+13 % par niveau du joueur;;Les boss en sont exclus.
+Forge;Emplacements d'équipement;8;;Un objet par emplacement : le choix compte, pas l'accumulation.
+Forge;Recettes;24;;3 objets par emplacement, sur 3 paliers.
+Forge;Paliers;Apprenti (niv. 1) | Aguerri (niv. 8) | Légendaire (niv. 16);;Calés sur la progression du monde.
+Forge;Puissance de l'équipement;modeste, volontairement;;L'équilibrage des boss est mesuré SANS équipement.
+Équilibrage;Garde-fou;node test-equilibrage.js;;400 combats par duel. À relancer après toute modification de valeurs.
+Équilibrage;Cible : boss en solo;≤ 30 % de victoires;;Le solo doit être perdu d'avance.
+Équilibrage;Cible : boss en équipe;environ 50 à 70 %;;Franchissable, sans être une formalité.
+Équilibrage;Écart connu;le Mage est la classe la plus faible;;Chantier ouvert, non résolu.
+Équilibrage;Manque connu;aucun adversaire calibré au-delà du niveau 28;;Le contenu de haut niveau reste à écrire.
+Application;Identifiant;com.askarn.jeu;;Capacitor.
+Application;Orientation;portrait;;Défini dans le manifeste.
+Application;Hors ligne;oui, service worker;;Sauf /api/ : jamais mis en cache.
+Application;Cible tactile minimum;44 px;;En dessous, on rate un bouton sur deux.
+Application;Magasins visés;Play Store, puis App Store;;Android d'abord : 25 $ une fois, pas de Mac requis.
