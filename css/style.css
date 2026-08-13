@@ -1,0 +1,1710 @@
+/* LES SIX ROYAUMES — habillage
+   Parti pris : sobriété volontaire. Le jeu se lit par ses chiffres et ses
+   silhouettes, pas par des décors chargés. Une seule couleur d'accent, celle
+   de la classe choisie, qui teinte toute l'interface. */
+
+:root {
+  --fond: #0b0e17;
+  --fond-2: #131829;
+  --fond-3: #1b2237;
+  --bord: rgba(255,255,255,.10);
+  --bord-fort: rgba(255,255,255,.22);
+  --txt: #eef1fa;
+  --txt-moy: #9aa4bf;
+  --txt-bas: #626c88;
+  --classe: #e2c275;          /* remplacée à la volée par la couleur de la classe */
+  --vert: #7fd48f;
+  --rouge: #ef7a7a;
+  --or: #f0c46a;
+  --f-titre: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --f-txt: ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --f-chiffre: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; background: var(--fond); color: var(--txt);
+  font-family: var(--f-txt); line-height: 1.6;
+  background-image:
+    radial-gradient(ellipse 700px 420px at 50% -8%, rgba(255,255,255,.05), transparent 70%);
+}
+
+/* Fines rayures horizontales : évoque l'écran de jeu sans alourdir. */
+.scanlines {
+  position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: .35;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,.022) 0 1px, transparent 1px 3px);
+}
+
+.entete { text-align: center; padding: 34px 20px 8px; }
+.entete h1 {
+  font-family: var(--f-titre); font-size: clamp(28px, 5vw, 44px); margin: 0;
+  letter-spacing: .01em; text-wrap: balance;
+}
+.entete .sous { color: var(--txt-moy); margin: 6px 0 0; font-size: 14px; }
+
+.scene { max-width: 980px; margin: 0 auto; padding: 20px 20px 60px; }
+.ecran { display: none; }
+.ecran.actif { display: block; animation: entre .4s ease both; }
+@keyframes entre { from { opacity: 0; transform: translateY(10px); } }
+
+h2 { font-family: var(--f-titre); font-size: clamp(20px, 3vw, 27px); margin: 22px 0 6px; }
+.aide { color: var(--txt-moy); font-size: 14px; margin: 0 0 22px; max-width: 62ch; }
+
+/* ---------- Boutons ---------- */
+.btn {
+  font-family: inherit; font-size: 14px; font-weight: 500;
+  background: var(--classe); color: #14100a; border: 1px solid transparent;
+  padding: 12px 24px; border-radius: 8px; cursor: pointer;
+  transition: transform .15s ease, filter .2s ease;
+}
+.btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn.fantome { background: none; color: var(--txt-moy); border-color: var(--bord); }
+.btn.fantome:hover { color: var(--txt); border-color: var(--bord-fort); }
+.btn:focus-visible, .carte-classe:focus-visible, .carte-monstre:focus-visible, .plus:focus-visible {
+  outline: 2px solid var(--classe); outline-offset: 3px;
+}
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+
+/* ---------- Choix de classe ---------- */
+.grille-classes { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; }
+.carte-classe {
+  --c: var(--classe);
+  text-align: left; background: var(--fond-2); border: 1px solid var(--bord);
+  border-radius: 14px; padding: 18px; cursor: pointer; color: inherit;
+  font-family: inherit; transition: border-color .2s, transform .2s, background .2s;
+}
+.carte-classe:hover { border-color: var(--c); transform: translateY(-3px); background: var(--fond-3); }
+.cc-avatar { height: 110px; display: grid; place-items: center; margin-bottom: 8px; }
+.cc-avatar .avatar { height: 110px; width: auto; }
+.carte-classe h3 { font-family: var(--f-titre); font-size: 19px; margin: 0; color: var(--c); }
+.cc-titre { font-size: 11.5px; color: var(--txt-bas); margin: 1px 0 9px; letter-spacing: .04em; }
+.cc-resume { font-size: 13px; color: var(--txt); margin: 0 0 9px; }
+.cc-faiblesse { font-size: 12.5px; color: var(--txt-moy); margin: 0; }
+.cc-faiblesse span {
+  display: block; font-family: var(--f-chiffre); font-size: 9.5px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--rouge); margin-bottom: 2px;
+}
+
+/* ---------- Fiche ---------- */
+.fiche {
+  display: grid; grid-template-columns: 260px 1fr; gap: 26px;
+  background: var(--fond-2); border: 1px solid var(--bord); border-radius: 16px; padding: 24px;
+}
+.fiche-gauche { text-align: center; }
+.avatar-cadre {
+  background: radial-gradient(ellipse at 50% 75%, color-mix(in srgb, var(--classe) 22%, transparent), transparent 70%);
+  border-radius: 14px; padding: 10px; display: grid; place-items: center;
+}
+.avatar-cadre .avatar { height: 150px; width: auto; }
+.fiche-gauche h2 { font-size: 22px; margin: 12px 0 2px; }
+.perso-classe { color: var(--classe); font-size: 13px; margin: 0 0 16px; }
+
+.niveau-bloc { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.niv { font-family: var(--f-chiffre); font-size: 12px; color: var(--txt-moy); letter-spacing: .06em; }
+.xp-piste { width: 100%; height: 6px; background: var(--fond-3); border-radius: 6px; overflow: hidden; }
+.xp-remplie { height: 100%; background: var(--classe); transition: width .5s ease; }
+.xp-txt { font-family: var(--f-chiffre); font-size: 10.5px; color: var(--txt-bas); }
+
+.points-libres {
+  background: color-mix(in srgb, var(--or) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--or) 45%, transparent);
+  color: var(--or); border-radius: 8px; padding: 9px 14px; font-size: 13px; margin-bottom: 16px;
+}
+.points-libres strong { font-family: var(--f-chiffre); }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px 20px; }
+.stat { position: relative; }
+.stat-tete { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.stat-nom { font-size: 13px; }
+.stat-val { font-family: var(--f-chiffre); font-size: 15px; color: var(--classe); font-variant-numeric: tabular-nums; }
+.stat-piste { height: 5px; background: var(--fond-3); border-radius: 5px; overflow: hidden; margin: 5px 0 4px; }
+.stat-remplie { height: 100%; background: var(--classe); opacity: .8; transition: width .45s ease; }
+.stat-role { font-size: 11px; color: var(--txt-bas); }
+.plus {
+  position: absolute; top: -4px; right: -6px; width: 25px; height: 25px;
+  background: var(--or); color: #191203; border: none; border-radius: 50%;
+  font-size: 16px; font-weight: 700; cursor: pointer; line-height: 1;
+}
+.plus:hover { filter: brightness(1.12); }
+
+.derives {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;
+  margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--bord);
+}
+.derives div { display: flex; flex-direction: column; }
+.derives strong { font-family: var(--f-chiffre); font-size: 19px; color: var(--txt); }
+.derives span { font-size: 11.5px; color: var(--txt-bas); }
+
+/* ---------- Monstres ---------- */
+.grille-monstres { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.carte-monstre {
+  text-align: left; background: var(--fond-2); border: 1px solid var(--bord); border-radius: 14px;
+  padding: 17px; cursor: pointer; color: inherit; font-family: inherit;
+  transition: border-color .2s, transform .2s, background .2s;
+}
+.carte-monstre:hover { border-color: var(--classe); transform: translateY(-3px); background: var(--fond-3); }
+.cm-emoji { font-size: 40px; line-height: 1; }
+.carte-monstre h3 { font-family: var(--f-titre); font-size: 17px; margin: 8px 0 2px; }
+.cm-niveau { font-family: var(--f-chiffre); font-size: 11px; color: var(--txt-moy); margin: 0 0 8px; }
+.cm-note { font-size: 12.5px; color: var(--txt-moy); margin: 0 0 10px; }
+.cm-xp { font-family: var(--f-chiffre); font-size: 11.5px; color: var(--vert); }
+
+/* ---------- Combat ---------- */
+.arene {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
+  background: var(--fond-2); border: 1px solid var(--bord); border-radius: 16px;
+  padding: 24px 20px; margin-bottom: 18px;
+}
+.combattant { text-align: center; }
+.combattant .avatar { height: 120px; width: auto; }
+.monstre-emoji { font-size: 74px; line-height: 1.4; }
+.combattant .nom { font-size: 14px; margin: 6px 0 8px; }
+.pv-piste { height: 9px; background: var(--fond-3); border-radius: 9px; overflow: hidden; }
+.pv-remplie { height: 100%; background: var(--vert); transition: width .4s ease; }
+.pv-remplie.ennemi { background: var(--rouge); }
+.pv-txt { font-family: var(--f-chiffre); font-size: 11px; color: var(--txt-bas); margin-top: 4px; }
+.versus { font-size: 24px; color: var(--txt-bas); }
+
+/* Secousse au moment où le coup porte : rend l'impact lisible sans son. */
+.touche { animation: secousse .32s ease; }
+@keyframes secousse {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  60% { transform: translateX(5px); }
+}
+
+.journal {
+  background: var(--fond-2); border: 1px solid var(--bord); border-radius: 14px;
+  padding: 16px 18px; height: 230px; overflow-y: auto; font-size: 13.5px;
+}
+.jl { margin: 0 0 7px; animation: apparait .25s ease both; }
+@keyframes apparait { from { opacity: 0; transform: translateX(-6px); } }
+.jl b { font-weight: 600; }
+.jl.neutre { color: var(--txt-moy); }
+.jl.vers-ennemi { color: var(--vert); }
+.jl.vers-joueur { color: var(--rouge); }
+.jl.esquive { color: var(--txt-moy); font-style: italic; }
+.jl.rejoue { color: var(--classe); }
+.jl .crit {
+  font-family: var(--f-chiffre); font-size: 10.5px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--or); border: 1px solid color-mix(in srgb, var(--or) 45%, transparent);
+  padding: 1px 6px; border-radius: 100px; margin-left: 5px;
+}
+.jl.victoire, .jl.niveau { color: var(--or); font-size: 14.5px; margin-top: 10px; }
+.jl.defaite { color: var(--rouge); font-size: 14.5px; margin-top: 10px; }
+
+/* ---------- Pied ---------- */
+.pied { text-align: center; padding: 0 20px 40px; color: var(--txt-bas); font-size: 12px; }
+.lien {
+  background: none; border: none; color: var(--txt-moy); font-family: inherit; font-size: 12px;
+  text-decoration: underline; cursor: pointer; padding: 0;
+}
+.lien:hover { color: var(--txt); }
+
+/* ---------- Téléphone ---------- */
+@media (max-width: 720px) {
+  .scene { padding: 16px 16px 50px; }
+  .fiche { grid-template-columns: 1fr; padding: 18px; gap: 20px; }
+  .avatar-cadre .avatar { height: 128px; }
+  .arene { grid-template-columns: 1fr auto 1fr; gap: 8px; padding: 18px 12px; }
+  .combattant .avatar { height: 86px; }
+  .monstre-emoji { font-size: 52px; }
+  .combattant .nom { font-size: 12px; }
+  .versus { font-size: 18px; }
+  .journal { height: 200px; font-size: 13px; }
+  .btn { flex: 1; min-width: 140px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ============================================================
+   SORTS — quatre attaques, comme une barre de combat
+   ============================================================ */
+.sorts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 16px; }
+.sort {
+  text-align: left; background: var(--fond-2); border: 1px solid var(--bord);
+  border-radius: 12px; padding: 13px 15px; cursor: pointer; color: inherit;
+  font-family: inherit; display: flex; flex-direction: column; gap: 3px;
+  transition: border-color .18s, transform .18s, background .18s;
+}
+.sort:hover:not(:disabled) { border-color: var(--classe); background: var(--fond-3); transform: translateY(-2px); }
+.sort:disabled { opacity: .4; cursor: wait; }
+.sort-nom { font-family: var(--f-titre); font-size: 16px; }
+.sort.degats .sort-nom { color: var(--rouge); }
+.sort.boost .sort-nom { color: var(--vert); }
+.sort-effet { font-family: var(--f-chiffre); font-size: 10.5px; color: var(--classe); letter-spacing: .02em; }
+.sort-txt { font-size: 11.5px; color: var(--txt-bas); line-height: 1.45; }
+
+/* Effets en cours, sous la barre de vie */
+.pastilles { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 6px; min-height: 18px; }
+.pastille {
+  font-family: var(--f-chiffre); font-size: 9.5px; letter-spacing: .04em;
+  color: var(--vert); border: 1px solid color-mix(in srgb, var(--vert) 42%, transparent);
+  background: color-mix(in srgb, var(--vert) 12%, transparent);
+  padding: 2px 7px; border-radius: 100px;
+}
+.niv-mini { font-family: var(--f-chiffre); font-size: 10.5px; color: var(--txt-bas); font-weight: 400; }
+.jl.boost { color: var(--vert); }
+
+/* Nom du personnage : grand et gras, surnom discret et italique */
+.fiche-gauche h2 { font-size: 30px; font-weight: 700; letter-spacing: .01em; }
+.perso-classe i { color: var(--txt-bas); }
+.carte-classe h3 { font-size: 22px; font-weight: 700; }
+.cc-titre i { color: var(--txt-bas); }
+.combattant .nom b { font-size: 16px; font-weight: 700; }
+
+@media (max-width: 720px) {
+  .sorts { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sort { padding: 10px 11px; }
+  .sort-nom { font-size: 14px; }
+  .sort-txt { display: none; }   /* sur petit écran, l'effet chiffré suffit */
+}
+
+/* ============================================================
+   INTRO — 5 s de combat
+   ============================================================ */
+.intro {
+  position: fixed; inset: 0; z-index: 200; background: var(--fond);
+  display: grid; place-items: center; align-content: center; gap: 26px;
+  transition: opacity .7s ease, visibility .7s;
+  background-image: radial-gradient(ellipse 800px 500px at 50% 40%, #18203a, var(--fond) 72%);
+}
+.intro.partie { opacity: 0; visibility: hidden; pointer-events: none; }
+.intro-scene {
+  position: relative; display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: end; gap: 40px; width: min(560px, 88vw);
+}
+.intro-perso { display: grid; place-items: end center; }
+.intro-perso .avatar { height: 150px; width: auto; }
+.intro-perso.gauche { animation: avance-d 1s ease both; }
+.intro-perso.droite { animation: avance-g 1s ease both; }
+@keyframes avance-d { from { transform: translateX(-70px); opacity: 0; } }
+@keyframes avance-g { from { transform: translateX(70px) scaleX(-1); opacity: 0; } to { transform: scaleX(-1); } }
+.intro-fx { position: absolute; inset: 0; pointer-events: none; }
+.intro-titre { text-align: center; animation: monte 1s ease 3.4s both; }
+@keyframes monte { from { opacity: 0; transform: translateY(14px); } }
+.intro-titre h1 {
+  font-family: var(--f-titre); font-size: clamp(34px, 7vw, 58px); margin: 0;
+  letter-spacing: .06em;
+}
+.intro-titre p { color: var(--txt-moy); margin: 4px 0 0; font-size: 14px; }
+.intro-skip {
+  position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+  background: none; border: 1px solid var(--bord); color: var(--txt-moy);
+  font-family: var(--f-chiffre); font-size: 11.5px; padding: 8px 18px;
+  border-radius: 100px; cursor: pointer;
+}
+.intro-skip:hover { color: var(--txt); border-color: var(--bord-fort); }
+
+/* ============================================================
+   CARROUSEL DE HÉROS
+   ============================================================ */
+.carrousel { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
+.fleche {
+  background: var(--fond-2); border: 1px solid var(--bord); color: var(--txt);
+  width: 46px; height: 46px; border-radius: 50%; font-size: 26px; line-height: 1;
+  cursor: pointer; transition: border-color .2s, background .2s, transform .2s;
+}
+.fleche:hover { border-color: var(--classe); background: var(--fond-3); transform: scale(1.06); }
+.carrousel-scene.gauche { animation: vient-g .32s ease both; }
+.carrousel-scene.droite { animation: vient-d .32s ease both; }
+@keyframes vient-g { from { opacity: 0; transform: translateX(-26px); } }
+@keyframes vient-d { from { opacity: 0; transform: translateX(26px); } }
+
+.hero-carte {
+  background: var(--fond-2); border: 1px solid var(--bord); border-radius: 18px;
+  padding: 22px; text-align: center;
+}
+.hc-avatar { display: grid; place-items: center; }
+.hc-avatar .avatar { height: 160px; width: auto; }
+.hero-carte h3 { font-family: var(--f-titre); font-size: 32px; font-weight: 700; margin: 8px 0 2px; color: var(--classe); }
+.hc-role { font-size: 12.5px; color: var(--txt-bas); margin: 0 0 12px; }
+.hc-resume { font-size: 14px; margin: 0 auto 12px; max-width: 46ch; }
+.hc-style { font-size: 13px; color: var(--txt-moy); margin: 0 auto 14px; max-width: 46ch; }
+.hc-style span {
+  display: block; font-family: var(--f-chiffre); font-size: 9.5px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--classe); margin-bottom: 3px;
+}
+.hc-sorts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.hc-sort {
+  font-family: var(--f-chiffre); font-size: 10.5px; padding: 4px 10px; border-radius: 100px;
+  border: 1px solid var(--bord); color: var(--txt-moy);
+}
+.hc-sort.boost { color: var(--vert); border-color: color-mix(in srgb, var(--vert) 35%, transparent); }
+.hc-sort.degats { color: var(--rouge); border-color: color-mix(in srgb, var(--rouge) 35%, transparent); }
+
+.puces { display: flex; gap: 7px; justify-content: center; margin: 14px 0 0; }
+.puce {
+  width: 9px; height: 9px; border-radius: 50%; border: none; cursor: pointer;
+  background: var(--fond-3); transition: background .2s, transform .2s;
+}
+.puce.on { background: var(--classe); transform: scale(1.3); }
+.actions.centre { justify-content: center; }
+
+/* ============================================================
+   ANIMATIONS DE SORTS
+   Un sort se joue en trois couches : le départ (le lanceur s'allume),
+   le trajet (la forme, avec sa traînée), l'impact (éclair, éclats, onde).
+   Les positions horizontales sont posées par le script — il sait qui lance
+   et qui reçoit — la feuille de style ne s'occupe que du mouvement.
+   ============================================================ */
+.arene { position: relative; }
+.fx { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 4; }
+.fx-el {
+  position: absolute; top: 50%; font-size: 30px; line-height: 1;
+  pointer-events: none; will-change: transform, opacity;
+}
+
+/* --- 1. Le départ : une pulsation sous le lanceur --- */
+.fx-depart {
+  width: 0; height: 0;
+  animation: fx-depart .34s cubic-bezier(.2,.8,.3,1) both;
+}
+.fx-depart::after {
+  content: ""; position: absolute; left: -34px; top: -34px; width: 68px; height: 68px;
+  border-radius: 50%; border: 2px solid var(--fx);
+  background: radial-gradient(circle, color-mix(in srgb, var(--fx) 35%, transparent), transparent 70%);
+}
+@keyframes fx-depart {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(.35); }
+  45% { opacity: .95; transform: translate(-50%,-50%) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%,-50%) scale(1.35); }
+}
+
+/* --- 2. Les formes --- */
+.fx-aura { animation: fx-aura .95s cubic-bezier(.25,.7,.3,1) both; filter: drop-shadow(0 0 12px var(--fx)); }
+.fx-aura::after {
+  content: ""; position: absolute; left: -40px; top: -12px; width: 80px; height: 80px;
+  border-radius: 50%; border: 1px dashed var(--fx); opacity: .55;
+  animation: fx-tourne 1.5s linear infinite;
+}
+@keyframes fx-aura {
+  0% { opacity: 0; transform: translate(-50%,-40%) scale(.5) rotate(-8deg); }
+  35% { opacity: 1; transform: translate(-50%,-95%) scale(1.2) rotate(4deg); }
+  70% { opacity: .9; transform: translate(-50%,-120%) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%,-150%) scale(1); }
+}
+@keyframes fx-tourne { to { transform: rotate(360deg); } }
+
+/* Deux anneaux décalés : une onde seule fait toujours un peu pauvre. */
+.fx-onde { animation: fx-onde .76s cubic-bezier(.15,.75,.3,1) both; }
+.fx-onde::after, .fx-onde::before {
+  content: ""; position: absolute; inset: -30px; border-radius: 50%;
+  border: 2px solid var(--fx); opacity: .8;
+}
+.fx-onde::before { animation: fx-onde-2 .76s cubic-bezier(.15,.75,.3,1) .12s both; }
+@keyframes fx-onde {
+  0% { opacity: 1; transform: translate(-50%,-50%) scale(.25); }
+  100% { opacity: 0; transform: translate(-50%,-50%) scale(2.4); }
+}
+@keyframes fx-onde-2 {
+  0% { opacity: .7; transform: scale(.4); }
+  100% { opacity: 0; transform: scale(1.9); }
+}
+
+.fx-impact { animation: fx-impact .66s cubic-bezier(.2,.9,.25,1) both; filter: drop-shadow(0 0 10px var(--fx)); }
+@keyframes fx-impact {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(.3) rotate(-24deg); }
+  28% { opacity: 1; transform: translate(-50%,-50%) scale(1.5) rotate(8deg); }
+  55% { opacity: 1; transform: translate(-50%,-50%) scale(1.15) rotate(-3deg); }
+  100% { opacity: 0; transform: translate(-50%,-58%) scale(1.05); }
+}
+
+.fx-charge { animation: fx-charge .76s cubic-bezier(.5,0,.2,1) both; }
+.fx-charge::after {
+  content: ""; position: absolute; top: -8px; left: -60px; width: 60px; height: 16px;
+  background: linear-gradient(90deg, transparent, var(--fx)); border-radius: 10px;
+  filter: blur(1px);
+}
+@keyframes fx-charge {
+  0% { opacity: 0; transform: translate(-220%,-50%) scaleX(.7); }
+  55% { opacity: 1; transform: translate(-50%,-50%) scaleX(1.1); }
+  75% { opacity: 1; transform: translate(-34%,-50%) scaleX(1); }
+  100% { opacity: 0; transform: translate(-10%,-50%); }
+}
+
+.fx-trait { animation: fx-trait .68s cubic-bezier(.45,0,.25,1) both; color: var(--fx); }
+@keyframes fx-trait {
+  0% { opacity: 0; transform: translate(-200%,-50%) scale(.8); }
+  25% { opacity: 1; }
+  70% { opacity: 1; transform: translate(-40%,-50%) scale(1.1); }
+  100% { opacity: 0; transform: translate(30%,-50%) scale(.9); }
+}
+.fx-el.fx-salve { width: 60%; height: 60px; }
+.fx-salve .fx-trait {
+  position: absolute; width: 30px; height: 3px; background: var(--fx); border-radius: 3px;
+  box-shadow: 0 0 8px var(--fx); animation: fx-salve .56s cubic-bezier(.45,0,.25,1) both;
+}
+@keyframes fx-salve {
+  0% { opacity: 0; transform: translateX(-110px) scaleX(.5); }
+  35% { opacity: 1; transform: scaleX(1.4); }
+  100% { opacity: 0; transform: translateX(90px) scaleX(.8); }
+}
+
+/* Le rayon se charge, puis part : deux temps, pas un fondu. */
+.fx-rayon { animation: fx-rayon .76s ease both; }
+.fx-rayon::after {
+  content: ""; position: absolute; top: -6px; left: -150px; width: 180px; height: 12px;
+  background: linear-gradient(90deg, transparent, var(--fx) 55%, #fff);
+  box-shadow: 0 0 22px var(--fx); border-radius: 10px;
+  transform-origin: right center; animation: fx-rayon-jet .76s cubic-bezier(.5,0,.2,1) both;
+}
+@keyframes fx-rayon { 0%, 100% { opacity: 0; } 22%, 78% { opacity: 1; } }
+@keyframes fx-rayon-jet {
+  0% { transform: scaleX(0) scaleY(.3); }
+  30% { transform: scaleX(.15) scaleY(1.4); }
+  55% { transform: scaleX(1) scaleY(1); }
+  100% { transform: scaleX(1) scaleY(.2); }
+}
+
+.fx-nova { animation: fx-nova .88s cubic-bezier(.15,.8,.25,1) both; }
+.fx-nova::after {
+  content: ""; position: absolute; inset: -30px; border-radius: 50%;
+  background: radial-gradient(circle, #fff, var(--fx) 45%, transparent 70%);
+}
+.fx-nova::before {
+  content: ""; position: absolute; inset: -30px; border-radius: 50%;
+  border: 3px solid var(--fx); animation: fx-nova-anneau .88s cubic-bezier(.1,.8,.2,1) .1s both;
+}
+@keyframes fx-nova {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(.15); }
+  30% { opacity: 1; transform: translate(-50%,-50%) scale(1.35); }
+  60% { opacity: .9; transform: translate(-50%,-50%) scale(1.8); }
+  100% { opacity: 0; transform: translate(-50%,-50%) scale(2.7); }
+}
+@keyframes fx-nova-anneau {
+  0% { opacity: .9; transform: scale(.3); }
+  100% { opacity: 0; transform: scale(2.6); }
+}
+
+.fx-voile { animation: fx-voile .86s ease both; }
+.fx-voile::after {
+  content: ""; position: absolute; inset: -40px -26px; border-radius: 50%;
+  background: linear-gradient(180deg, transparent, var(--fx)); opacity: .5;
+  filter: blur(2px);
+}
+@keyframes fx-voile {
+  0% { opacity: 0; transform: translate(-50%,-20%) scaleY(.7); }
+  45% { opacity: 1; transform: translate(-50%,-55%) scaleY(1); }
+  100% { opacity: 0; transform: translate(-50%,-95%) scaleY(1.1); }
+}
+
+/* Deux lames croisées plutôt qu'un trait : on lit une entaille, pas une barre. */
+.fx-entaille { animation: fx-entaille .62s cubic-bezier(.2,.9,.2,1) both; }
+.fx-entaille::after, .fx-entaille::before {
+  content: ""; position: absolute; top: -38px; left: -3px; width: 5px; height: 80px;
+  background: linear-gradient(180deg, transparent, var(--fx) 30%, #fff 55%, var(--fx) 75%, transparent);
+  box-shadow: 0 0 14px var(--fx); border-radius: 4px; transform: rotate(26deg);
+}
+.fx-entaille::before { transform: rotate(-40deg) scaleY(.8); opacity: .75; }
+@keyframes fx-entaille {
+  0% { opacity: 0; transform: translate(-70%,-50%) rotate(-30deg) scale(.5); }
+  30% { opacity: 1; transform: translate(-50%,-50%) rotate(8deg) scale(1.15); }
+  100% { opacity: 0; transform: translate(-36%,-50%) rotate(18deg) scale(1); }
+}
+
+.fx-eclair { animation: fx-eclair .62s cubic-bezier(.2,.9,.2,1) both; filter: drop-shadow(0 0 18px var(--fx)); font-size: 40px; }
+@keyframes fx-eclair {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(.2); }
+  18% { opacity: 1; transform: translate(-50%,-50%) scale(1.6); }
+  30% { opacity: .5; transform: translate(-52%,-50%) scale(1.2); }
+  46% { opacity: 1; transform: translate(-48%,-50%) scale(1.35); }
+  100% { opacity: 0; transform: translate(-50%,-50%) scale(1.1); }
+}
+
+.fx-souffle { animation: fx-souffle .9s cubic-bezier(.3,.7,.3,1) both; font-size: 34px; }
+.fx-souffle::after {
+  content: ""; position: absolute; top: -26px; left: -14px; width: 150px; height: 54px;
+  background: radial-gradient(ellipse at 0% 50%, #fff, var(--fx) 35%, transparent 72%);
+  border-radius: 50%; filter: blur(1px);
+}
+@keyframes fx-souffle {
+  0% { opacity: 0; transform: translate(-110%,-50%) scaleX(.3); }
+  35% { opacity: 1; transform: translate(-60%,-50%) scaleX(1); }
+  70% { opacity: .95; transform: translate(-34%,-50%) scaleX(1.15); }
+  100% { opacity: 0; transform: translate(-10%,-50%) scaleX(1.3); }
+}
+
+/* --- La traînée des projectiles --- */
+.fx-trainee {
+  position: absolute; top: 50%; right: 100%; width: 70px; height: 6px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fx) 70%, transparent));
+  border-radius: 6px; filter: blur(2px);
+}
+.vers-g .fx-trainee {
+  right: auto; left: 100%;
+  background: linear-gradient(270deg, transparent, color-mix(in srgb, var(--fx) 70%, transparent));
+}
+
+/* --- 3. L'impact --- */
+.fx-flash { width: 0; height: 0; animation: fx-flash .3s ease-out both; }
+.fx-flash::after {
+  content: ""; position: absolute; left: -46px; top: -46px; width: 92px; height: 92px;
+  border-radius: 50%; background: radial-gradient(circle, #fff, var(--fx) 40%, transparent 68%);
+}
+@keyframes fx-flash {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(.2); }
+  25% { opacity: .95; transform: translate(-50%,-50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%,-50%) scale(1.25); }
+}
+
+.fx-choc { width: 0; height: 0; animation: fx-choc .5s cubic-bezier(.1,.8,.2,1) both; }
+.fx-choc::after {
+  content: ""; position: absolute; left: -30px; top: -30px; width: 60px; height: 60px;
+  border-radius: 50%; border: 3px solid var(--fx);
+}
+@keyframes fx-choc {
+  0% { opacity: .9; transform: translate(-50%,-50%) scale(.2); }
+  100% { opacity: 0; transform: translate(-50%,-50%) scale(2.1); }
+}
+
+.fx-eclats { width: 0; height: 0; }
+.fx-eclat {
+  position: absolute; left: 0; top: 0; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--fx); box-shadow: 0 0 8px var(--fx);
+  animation: fx-eclat .58s cubic-bezier(.15,.75,.3,1) both;
+}
+@keyframes fx-eclat {
+  0% { opacity: 0; transform: rotate(var(--a)) translateX(4px) scale(.6); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(.25); }
+}
+
+/* ============================================================
+   SAC
+   ============================================================ */
+.sac-bloc { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--bord); }
+.sac-titre { font-family: var(--f-titre); font-size: 15px; margin: 0 0 10px; }
+.sac { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 8px; }
+.objet {
+  display: flex; align-items: center; gap: 8px; background: var(--fond-3);
+  border: 1px solid var(--bord); border-radius: 10px; padding: 7px 10px; font-size: 12px;
+}
+.objet-emoji { font-size: 17px; line-height: 1; }
+.objet-nom { flex: 1; color: var(--txt-moy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.objet-n { font-family: var(--f-chiffre); color: var(--classe); font-size: 11.5px; }
+.sac-vide { font-size: 12.5px; color: var(--txt-bas); margin: 0; }
+.jl.butin { color: var(--or); }
+
+/* ============================================================
+   COMBAT — barres de vie et sorts visibles sans défiler
+   ============================================================ */
+.arene { padding: 16px 18px; margin-bottom: 12px; }
+.combattant .avatar { height: 96px; }
+.monstre-emoji { font-size: 58px; line-height: 1.2; }
+.sorts { margin-top: 0; margin-bottom: 12px; }
+.journal { height: 150px; text-align: left; }
+.jl { text-align: left; }
+
+@media (max-width: 720px) {
+  .intro-perso .avatar { height: 112px; }
+  .intro-scene { gap: 16px; }
+  .hc-avatar .avatar { height: 128px; }
+  .hero-carte h3 { font-size: 26px; }
+  .hero-carte { padding: 16px; }
+  .fleche { width: 40px; height: 40px; font-size: 22px; }
+  .arene { padding: 12px 10px; }
+  .combattant .avatar { height: 74px; }
+  .monstre-emoji { font-size: 46px; }
+  .journal { height: 128px; }
+  .sac { grid-template-columns: 1fr 1fr; }
+}
+
+/* ============================================================
+   PROGRESSION — rendre visible ce que le joueur a accompli
+   ============================================================ */
+.progression-bloc { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--bord); }
+.bloc-titre {
+  font-family: var(--f-titre); font-size: 15px; margin: 0 0 10px;
+  display: flex; align-items: baseline; gap: 8px;
+}
+.sac-compte { font-family: var(--f-chiffre); font-size: 10.5px; color: var(--txt-bas); font-weight: 400; }
+
+.prog-piste { height: 7px; background: var(--fond-3); border-radius: 7px; overflow: hidden; }
+.prog-remplie {
+  height: 100%; border-radius: 7px; transition: width .6s ease;
+  background: linear-gradient(90deg, var(--classe), var(--or));
+}
+.prog-txt { font-size: 12.5px; color: var(--txt-moy); margin: 7px 0 10px; }
+.prog-txt b { color: var(--txt); font-family: var(--f-chiffre); }
+
+.bestiaire { display: flex; flex-wrap: wrap; gap: 7px; }
+.best-item {
+  position: relative; width: 40px; height: 40px; display: grid; place-items: center;
+  font-size: 20px; border-radius: 10px; background: var(--fond-3);
+  border: 1px solid var(--bord); filter: grayscale(1); opacity: .35;
+  transition: filter .3s, opacity .3s, border-color .3s;
+}
+.best-item.fait { filter: none; opacity: 1; border-color: color-mix(in srgb, var(--classe) 55%, transparent); }
+.best-item i {
+  position: absolute; bottom: -4px; right: -4px; font-style: normal;
+  font-family: var(--f-chiffre); font-size: 9px; background: var(--classe); color: #14100a;
+  border-radius: 100px; padding: 1px 5px; line-height: 1.5;
+}
+.prog-but { font-size: 12.5px; color: var(--txt-bas); margin: 12px 0 0; }
+.prog-exploit {
+  font-size: 13px; color: var(--or); margin: 12px 0 0;
+  background: color-mix(in srgb, var(--or) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--or) 40%, transparent);
+  border-radius: 8px; padding: 8px 12px;
+}
+
+/* ============================================================
+   SAC — la rareté doit sauter aux yeux
+   ============================================================ */
+.objet { position: relative; overflow: hidden; }
+.objet-corps { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.objet-nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--txt); font-size: 12px; }
+.objet-rarete { font-family: var(--f-chiffre); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+.objet.commun .objet-rarete { color: var(--txt-bas); }
+.objet.rare { border-color: color-mix(in srgb, #7fb3d5 50%, transparent); }
+.objet.rare .objet-rarete { color: #7fb3d5; }
+.objet.legendaire {
+  border-color: color-mix(in srgb, var(--or) 62%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--or) 12%, var(--fond-3)), var(--fond-3));
+}
+.objet.legendaire .objet-rarete { color: var(--or); }
+/* Un reflet lent traverse les pièces légendaires : elles doivent se remarquer. */
+.objet.legendaire::after {
+  content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.16), transparent);
+  animation: reflet 3.6s ease-in-out infinite;
+}
+@keyframes reflet { 0%, 65% { left: -60%; } 100% { left: 130%; } }
+.tag-rare, .tag-legendaire {
+  font-family: var(--f-chiffre); font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase;
+  padding: 1px 6px; border-radius: 100px; margin-left: 4px;
+}
+.tag-rare { color: #7fb3d5; border: 1px solid color-mix(in srgb, #7fb3d5 45%, transparent); }
+.tag-legendaire { color: var(--or); border: 1px solid color-mix(in srgb, var(--or) 55%, transparent); }
+
+/* ============================================================
+   RÉGLAGES — on ne quitte plus son héros par inadvertance
+   ============================================================ */
+.reglages { max-width: 420px; margin: 0 auto; text-align: left; }
+.reglages summary {
+  cursor: pointer; font-family: var(--f-chiffre); font-size: 11.5px; color: var(--txt-bas);
+  list-style: none; text-align: center; padding: 6px;
+}
+.reglages summary::-webkit-details-marker { display: none; }
+.reglages summary::before { content: "⚙ "; }
+.reglages summary:hover { color: var(--txt-moy); }
+.reglages p { font-size: 12px; color: var(--txt-bas); margin: 6px 0 10px; text-align: center; }
+.reglages-actions { display: flex; gap: 16px; justify-content: center; }
+.lien.danger { color: var(--rouge); }
+.lien.danger:hover { color: #ff9a9a; }
+
+.btn.grand { font-size: 15px; padding: 14px 30px; }
+
+@media (max-width: 720px) {
+  .best-item { width: 36px; height: 36px; font-size: 18px; }
+}
+
+/* ============================================================
+   HÉROS EN 3D
+   ============================================================ */
+.hc-avatar.en-3d, .avatar-cadre.en-3d {
+  position: relative; cursor: grab; touch-action: none;
+  /* le SVG de repli disparaît dès que la scène 3D a démarré */
+}
+.hc-avatar.en-3d > svg.avatar, .avatar-cadre.en-3d > svg.avatar { display: none; }
+.hc-avatar.en-3d.p3d-tient, .avatar-cadre.en-3d.p3d-tient { cursor: grabbing; }
+
+.hc-avatar.en-3d { height: 300px; }
+.avatar-cadre.en-3d { height: 240px; padding: 0; }
+canvas.p3d { width: 100%; height: 100%; display: block; }
+
+/* Halo au sol, sous le personnage : renforce l'ancrage donné par le disque 3D. */
+.hc-avatar.en-3d::before, .avatar-cadre.en-3d::before {
+  content: ""; position: absolute; bottom: 6%; left: 50%; transform: translateX(-50%);
+  width: 62%; height: 26px; border-radius: 50%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--classe) 40%, transparent), transparent 72%);
+  filter: blur(7px); pointer-events: none;
+}
+
+.p3d-aide {
+  position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+  font-family: var(--f-chiffre); font-size: 9.5px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--txt-bas);
+  background: color-mix(in srgb, var(--fond) 72%, transparent);
+  border: 1px solid var(--bord); padding: 4px 10px; border-radius: 100px;
+  pointer-events: none; white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  /* Le bouton "Jouer ce héros" doit rester confortablement atteignable :
+     la scène 3D lui cède de la place plutôt que de le pousser hors écran. */
+  .hc-avatar.en-3d { height: 186px; }
+  .avatar-cadre.en-3d { height: 176px; }
+  .hero-carte { padding: 14px; }
+  .hc-resume { font-size: 13px; margin-bottom: 9px; }
+  .hc-style { margin-bottom: 10px; }
+}
+
+
+/* Le héros en 3D dans l'arène : un peu plus haut que la silhouette plate,
+   pour que le modèle reste lisible à côté de l'emoji de la créature. */
+#av-joueur.en-3d { height: 132px; position: relative; cursor: grab; touch-action: none; }
+#av-joueur.en-3d > svg.avatar { display: none; }
+#av-joueur.en-3d.p3d-tient { cursor: grabbing; }
+#av-joueur.en-3d::before {
+  content: ""; position: absolute; bottom: 2%; left: 50%; transform: translateX(-50%);
+  width: 66%; height: 18px; border-radius: 50%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--classe) 42%, transparent), transparent 72%);
+  filter: blur(6px); pointer-events: none;
+}
+@media (max-width: 720px) {
+  #av-joueur.en-3d { height: 104px; }
+}
+
+/* ============================================================
+   CONNEXION
+   ============================================================ */
+.connexion {
+  max-width: 420px; margin: 0 auto; background: var(--fond-2);
+  border: 1px solid var(--bord); border-radius: 18px; padding: 26px;
+}
+.connexion h2 { margin: 0 0 6px; text-align: center; }
+.connexion .aide { text-align: center; margin-bottom: 20px; }
+
+.social { display: flex; flex-direction: column; gap: 8px; }
+.social.inactif { opacity: .4; pointer-events: none; }
+.btn-social {
+  display: flex; align-items: center; gap: 11px; width: 100%;
+  background: var(--fond-3); border: 1px solid var(--bord); color: var(--txt);
+  font-family: inherit; font-size: 13.5px; padding: 11px 15px; border-radius: 10px;
+  cursor: pointer; transition: border-color .2s, background .2s;
+}
+.btn-social:hover:not(:disabled) { border-color: var(--bord-fort); background: #212a42; }
+.btn-social:disabled { opacity: .38; cursor: not-allowed; }
+.btn-social .si {
+  width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center;
+  font-weight: 700; font-size: 13px; flex-shrink: 0;
+}
+.btn-social.google .si { background: #fff; color: #4285f4; }
+.btn-social.facebook .si { background: #1877f2; color: #fff; }
+.btn-social.instagram .si {
+  background: linear-gradient(45deg, #f09433, #dc2743, #bc1888); color: #fff;
+}
+
+.separateur { display: flex; align-items: center; gap: 12px; margin: 20px 0 16px; }
+.separateur::before, .separateur::after { content: ""; flex: 1; height: 1px; background: var(--bord); }
+.separateur span { font-family: var(--f-chiffre); font-size: 10.5px; color: var(--txt-bas); letter-spacing: .06em; }
+
+.onglets { display: flex; gap: 4px; background: var(--fond); border-radius: 10px; padding: 4px; margin-bottom: 16px; }
+.onglet {
+  flex: 1; background: none; border: none; color: var(--txt-moy);
+  font-family: inherit; font-size: 12.5px; padding: 8px; border-radius: 7px;
+  cursor: pointer; transition: background .2s, color .2s;
+}
+.onglet.on { background: var(--fond-3); color: var(--txt); }
+
+#form-compte { display: flex; flex-direction: column; gap: 12px; }
+#form-compte.inactif { opacity: .4; pointer-events: none; }
+.champ { display: flex; flex-direction: column; gap: 5px; }
+.champ span { font-family: var(--f-chiffre); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--txt-bas); }
+.champ input {
+  background: var(--fond); border: 1px solid var(--bord); border-radius: 9px;
+  color: var(--txt); font-family: inherit; font-size: 14px; padding: 11px 13px;
+}
+.champ input:focus { outline: none; border-color: var(--classe); }
+.erreur {
+  margin: 0; font-size: 12.5px; color: var(--rouge);
+  background: color-mix(in srgb, var(--rouge) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rouge) 38%, transparent);
+  border-radius: 8px; padding: 8px 11px;
+}
+.sans-compte { display: block; margin: 16px auto 0; font-size: 13px; }
+.note-serveur {
+  margin: 14px 0 0; font-size: 12px; color: var(--txt-bas); text-align: center;
+  border-top: 1px solid var(--bord); padding-top: 12px;
+}
+
+/* ============================================================
+   BANDEAU DE COMPTE (fiche)
+   ============================================================ */
+.bandeau-compte {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: var(--fond-3); border: 1px solid var(--bord); border-radius: 10px;
+  padding: 8px 13px; margin-bottom: 16px; font-size: 12.5px;
+}
+.bc-etat { font-family: var(--f-chiffre); font-size: 10.5px; letter-spacing: .04em; }
+.bc-etat.en-ligne { color: var(--vert); }
+.bc-etat.hors-ligne { color: var(--txt-bas); }
+.bc-pseudo { color: var(--txt); font-weight: 500; margin-left: auto; }
+.bandeau-compte .lien { font-size: 11.5px; }
+
+@media (max-width: 720px) {
+  .connexion { padding: 18px; }
+  .bandeau-compte { font-size: 12px; padding: 7px 11px; }
+  .bc-pseudo { margin-left: 0; }
+}
+
+/* ============================================================
+   ÉQUIPE — recrutement (fiche) et compagnons (combat)
+   Les compagnons gardent la couleur de leur classe : en combat, on doit
+   reconnaître qui frappe sans lire le journal.
+   ============================================================ */
+.equipe-bloc { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--bord); }
+.equipe-compte { font-family: var(--f-chiffre); font-size: 10.5px; color: var(--txt-bas); font-weight: 400; }
+.equipe-aide, .equipe-verrou { font-size: 12.5px; color: var(--txt-moy); margin: 0 0 10px; }
+.equipe-verrou {
+  background: var(--fond-3); border: 1px solid var(--bord);
+  border-radius: 10px; padding: 10px 13px; margin: 0;
+}
+
+.equipe-choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 8px; }
+.compagnon {
+  display: flex; align-items: center; gap: 9px; text-align: left; cursor: pointer;
+  background: var(--fond-3); color: var(--txt); font-family: inherit; font-size: 12.5px;
+  border: 1px solid var(--bord); border-radius: 10px; padding: 7px 10px;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+.compagnon:hover { border-color: var(--classe-c); transform: translateY(-2px); }
+.compagnon.pris { border-color: var(--classe-c); background: color-mix(in srgb, var(--classe-c) 14%, var(--fond-3)); }
+.compagnon.complet { opacity: .45; cursor: not-allowed; }
+.compagnon.complet:hover { transform: none; border-color: var(--bord); }
+.comp-med { flex: 0 0 34px; display: block; }
+.comp-med .avatar { height: 34px; width: auto; display: block; }
+.comp-ident { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.comp-ident b { font-size: 13px; }
+.comp-ident i { font-style: normal; font-size: 11px; color: var(--txt-bas); }
+.comp-etat {
+  margin-left: auto; font-family: var(--f-chiffre); font-size: 9.5px;
+  letter-spacing: .04em; text-transform: uppercase; color: var(--txt-bas);
+}
+.compagnon.pris .comp-etat { color: var(--classe-c); }
+
+/* --- en combat --- */
+.allies {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px;
+  margin: 0 0 12px; padding: 10px 12px;
+  background: var(--fond-2); border: 1px solid var(--bord); border-radius: 12px;
+}
+.allies-titre {
+  grid-column: 1 / -1; margin: 0; font-family: var(--f-chiffre);
+  font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--txt-bas);
+}
+.allie {
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  background: var(--fond-3); border: 1px solid var(--bord);
+  border-left: 3px solid var(--classe-c); border-radius: 10px; padding: 7px 10px;
+  transition: opacity .3s ease;
+}
+.allie-med { flex: 0 0 40px; }
+.allie-med .avatar { height: 40px; width: auto; display: block; }
+.allie-corps { flex: 1; min-width: 0; }
+.allie .nom { font-size: 12px; margin: 0 0 5px; text-align: left; }
+.allie .nom b { font-size: 13px; }
+.allie .pv-piste { height: 7px; }
+.allie .pv-remplie { background: var(--classe-c); }
+.allie .pv-txt { font-size: 10.5px; }
+.allie.terrasse { opacity: .38; filter: grayscale(1); }
+
+.sorts-relais { width: 100%; }
+
+/* Un boss hors de portée doit se voir : la carte reste lisible, mais éteinte. */
+.carte-monstre.bloque { opacity: .72; }
+.cm-manque {
+  font-size: 12px; color: var(--or); margin: 8px 0 0;
+  background: color-mix(in srgb, var(--or) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--or) 34%, transparent);
+  border-radius: 8px; padding: 7px 10px;
+}
+.cm-btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+@media (max-width: 720px) {
+  .equipe-choix { grid-template-columns: 1fr 1fr; }
+  .allies { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   LA CARTE DU MONDE
+   Neuf lieux posés sur un plan, chacun avec son propre paysage. Le décor
+   porte l'identité du lieu ; l'étiquette ne fait que confirmer. Un lieu
+   verrouillé garde son paysage mais l'éteint : on doit voir ce qu'on rate.
+   ============================================================ */
+.carte-cadre {
+  position: relative; width: 100%; aspect-ratio: 3 / 2; min-height: 520px; max-height: 76vh;
+  margin: 6px 0 14px; border: 1px solid var(--bord); border-radius: 16px;
+  overflow: hidden; background:
+    radial-gradient(ellipse 60% 50% at 50% 110%, rgba(226,194,117,.10), transparent 70%),
+    linear-gradient(180deg, #0f1424, #0a0d17);
+}
+.carte-plan { position: absolute; inset: 0; }
+
+/* Les routes relient les lieux dans l'ordre où on les franchit. */
+.carte-routes { position: absolute; inset: 0; width: 100%; height: 100%; }
+.route {
+  fill: none; stroke: rgba(226,194,117,.30); stroke-width: .7;
+  stroke-dasharray: 2.4 2.4; stroke-linejoin: round; stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.route.nord { stroke: rgba(159,180,255,.30); }
+
+.lieu {
+  position: absolute; transform: translate(-50%, -50%);
+  width: 138px; padding: 0 0 8px; cursor: pointer; text-align: left;
+  display: flex; flex-direction: column; gap: 6px;
+  background: var(--fond-2); color: var(--txt); font-family: inherit;
+  border: 1px solid var(--bord); border-radius: 12px; overflow: hidden;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.lieu:hover, .lieu:focus-visible {
+  transform: translate(-50%, -50%) scale(1.06);
+  border-color: var(--lieu); box-shadow: 0 8px 26px rgba(0,0,0,.45);
+  z-index: 3;
+}
+
+/* Le paysage, en bandeau haut de la vignette. */
+.lieu-vue { position: relative; display: block; height: 54px; }
+.decor { display: block; width: 100%; height: 100%; }
+.lieu-med {
+  position: absolute; right: 5px; bottom: 4px; font-size: 15px; line-height: 1;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.8));
+}
+.lieu-corps { display: flex; flex-direction: column; gap: 1px; padding: 0 9px; }
+.lieu-nom { font-family: var(--f-titre); font-size: 13px; line-height: 1.25; }
+.lieu-info { font-family: var(--f-chiffre); font-size: 9.5px; color: var(--txt-bas); }
+
+.lieu.ouvert { border-color: color-mix(in srgb, var(--lieu) 55%, transparent); }
+.lieu.ouvert .lieu-nom { color: var(--lieu); }
+.lieu.franchi .lieu-nom { color: var(--vert); }
+.lieu.franchi::after {
+  content: "✓"; position: absolute; top: 5px; left: 6px; font-size: 11px;
+  color: var(--vert); text-shadow: 0 1px 3px #000;
+}
+.lieu.verrouille { opacity: .55; }
+.lieu.verrouille .decor { filter: grayscale(1) brightness(.6); }
+.lieu.verrouille .lieu-med {
+  font-size: 17px; right: auto; left: 50%; bottom: 50%; transform: translate(-50%, 50%);
+}
+.lieu.butin { border-style: dashed; }
+
+/* Refus : la carte tressaille au lieu de rester muette. */
+.lieu.refus { animation: refus .38s ease; }
+@keyframes refus {
+  0%, 100% { transform: translate(-50%, -50%); }
+  25% { transform: translate(-54%, -50%); }
+  75% { transform: translate(-46%, -50%); }
+}
+
+.carte-etat { font-size: 13px; color: var(--txt-moy); text-align: center; margin: 0 0 12px; }
+.carte-legende {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 14px;
+  font-size: 11.5px; color: var(--txt-bas); margin-bottom: 16px;
+}
+.carte-legende span { display: inline-flex; align-items: center; gap: 5px; }
+.pastille-legende {
+  width: 9px; height: 9px; border-radius: 3px; border: 1px solid var(--bord-fort);
+}
+.pastille-legende.ouvert { background: var(--classe); }
+.pastille-legende.franchi { background: var(--vert); }
+.pastille-legende.verrouille { background: var(--txt-bas); }
+.pastille-legende.butin { background: transparent; border-style: dashed; border-color: #9fb4ff; }
+
+/* Sur petit écran, un plan à positions absolues devient illisible :
+   les lieux se rangent alors en liste, dans l'ordre du chemin. */
+@keyframes refus-plat {
+  0%, 100% { transform: none; }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+@media (max-width: 720px) {
+  .carte-cadre { aspect-ratio: auto; min-height: 0; padding: 10px; }
+  .carte-routes { display: none; }
+  .carte-plan { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lieu { position: static; transform: none; width: auto; }
+  .lieu:hover, .lieu:focus-visible { transform: scale(1.02); }
+  .lieu.refus { animation-name: refus-plat; }
+  .lieu.verrouille .lieu-med { transform: translate(-50%, 50%); }
+}
+
+/* ============================================================
+   UNE RÉGION — son bandeau, ses créatures
+   ============================================================ */
+.region-tete {
+  position: relative; display: flex; align-items: flex-start; gap: 14px;
+  padding: 16px; margin-bottom: 16px; overflow: hidden;
+  border: 1px solid var(--bord); border-radius: 14px; background: var(--fond-2);
+}
+/* Le paysage du lieu, en fond du bandeau : présent, jamais envahissant. */
+.rt-decor { position: absolute; inset: 0; opacity: .35; }
+.rt-decor .decor { width: 100%; height: 100%; }
+.region-tete::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, var(--fond-2) 16%, rgba(19,24,41,.74) 60%, transparent);
+}
+.rt-med, .rt-corps { position: relative; z-index: 1; }
+.rt-med {
+  flex: 0 0 54px; height: 54px; display: grid; place-items: center; font-size: 28px;
+  border-radius: 12px; background: var(--fond-3);
+  border: 1px solid color-mix(in srgb, var(--lieu) 45%, transparent);
+}
+.rt-corps h2 { font-family: var(--f-titre); font-size: 22px; margin: 0; }
+.rt-bande {
+  font-family: var(--f-chiffre); font-size: 10.5px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--region, var(--classe)); margin: 2px 0 6px;
+}
+.rt-ambiance { font-size: 13px; color: var(--txt-moy); margin: 0; max-width: 62ch; }
+.rt-ironie { font-size: 12.5px; color: var(--txt-bas); font-style: italic; margin: 6px 0 0; }
+.rt-lecon { font-size: 12.5px; color: var(--txt-moy); margin: 8px 0 0; }
+.rt-lecon span {
+  font-family: var(--f-chiffre); font-size: 9.5px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--or); margin-right: 6px;
+}
+
+.grille-monstres {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px; margin-bottom: 16px;
+}
+.carte-monstre { position: relative; text-align: left; padding: 14px; }
+.cm-boss {
+  display: inline-block; font-family: var(--f-chiffre); font-size: 9.5px;
+  letter-spacing: .05em; text-transform: uppercase; color: var(--or);
+  border: 1px solid color-mix(in srgb, var(--or) 40%, transparent);
+  border-radius: 20px; padding: 2px 8px; margin-bottom: 8px;
+}
+.cm-tete { display: flex; align-items: center; gap: 10px; }
+.cm-med { font-size: 32px; line-height: 1; }
+.cm-ident h3 { margin: 0; }
+.cm-niveau { font-family: var(--f-chiffre); font-size: 10.5px; color: var(--txt-bas); margin: 2px 0 0; }
+.cm-diff { border-radius: 20px; padding: 1px 7px; margin-left: 5px; }
+.cm-diff.facile { color: var(--vert); background: rgba(127,212,143,.12); }
+.cm-diff.mesure { color: var(--classe); background: rgba(255,255,255,.06); }
+.cm-diff.rude { color: var(--or); background: rgba(240,196,106,.12); }
+.cm-diff.mortel { color: var(--rouge); background: rgba(239,122,122,.14); }
+.cm-note { font-size: 12.5px; color: var(--txt-moy); margin: 9px 0; }
+
+.butins { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.butin {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 11px;
+  background: var(--fond-3); border: 1px solid var(--bord);
+  border-radius: 20px; padding: 3px 8px;
+}
+.butin i { font-style: normal; font-size: 13px; }
+.butin b { font-family: var(--f-chiffre); font-size: 9.5px; color: var(--txt-bas); font-weight: 400; }
+.butin u { text-decoration: none; font-family: var(--f-chiffre); font-size: 9.5px; color: var(--vert); }
+.butin.rare { border-color: color-mix(in srgb, #9fb4ff 45%, transparent); }
+.butin.legendaire {
+  border-color: color-mix(in srgb, var(--or) 55%, transparent);
+  background: linear-gradient(120deg, var(--fond-3), rgba(240,196,106,.14));
+}
+.butin.obtenu { border-color: color-mix(in srgb, var(--vert) 45%, transparent); }
+
+.cm-pied {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-family: var(--f-chiffre); font-size: 10.5px; margin-bottom: 10px;
+}
+.cm-xp { color: var(--vert); }
+.cm-vaincu { color: var(--txt-bas); }
+.cm-btn { width: 100%; }
+
+/* ============================================================
+   GRIMOIRE ET RECHARGES
+   Un sort en recharge ne disparaît pas : il s'éteint et affiche ce qu'il
+   reste à attendre. Le joueur doit pouvoir compter les tours, pas deviner.
+   ============================================================ */
+.grimoire-bloc { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--bord); }
+.grimoire-compte { font-family: var(--f-chiffre); font-size: 10.5px; color: var(--txt-bas); font-weight: 400; }
+.grimoire { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.sort-fiche {
+  display: flex; flex-direction: column; gap: 3px;
+  background: var(--fond-3); border: 1px solid var(--bord);
+  border-left: 3px solid var(--bord-fort); border-radius: 10px; padding: 8px 11px;
+}
+.sort-fiche.degats { border-left-color: color-mix(in srgb, var(--rouge) 65%, transparent); }
+.sort-fiche.boost { border-left-color: color-mix(in srgb, var(--vert) 65%, transparent); }
+/* Un sort appris se distingue de ceux du départ : c'est une récompense. */
+.sort-fiche.appris { background: linear-gradient(120deg, var(--fond-3), rgba(240,196,106,.10)); }
+.sf-tete { display: flex; align-items: baseline; gap: 7px; font-size: 13px; }
+.sort-fiche.appris .sf-tete b::after { content: " ★"; color: var(--or); font-size: 10px; }
+.sf-recharge {
+  margin-left: auto; font-style: normal; font-family: var(--f-chiffre);
+  font-size: 9.5px; color: var(--or);
+}
+.sf-effet { font-family: var(--f-chiffre); font-size: 10px; color: var(--txt-bas); line-height: 1.5; }
+.grimoire-suite {
+  grid-column: 1 / -1; margin: 4px 0 0; font-size: 12.5px; color: var(--txt-moy);
+}
+
+.sort[disabled] { cursor: not-allowed; }
+.sort.recharge { opacity: .45; filter: grayscale(.6); }
+.sort.recharge .sort-effet { color: var(--or); }
+.jl.sort-appris {
+  color: var(--or); border-left: 2px solid color-mix(in srgb, var(--or) 55%, transparent);
+  padding-left: 8px;
+}
+
+@media (max-width: 720px) {
+  .grimoire { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   CHOIX DU HÉROS — deux colonnes
+   Le héros à gauche à taille fixe, tout ce qui se lit à droite. Auparavant la
+   silhouette occupait toute la largeur et repoussait la description sous la
+   ligne de flottaison : on choisissait sans avoir rien lu.
+   ============================================================ */
+.hero-carte {
+  display: grid; grid-template-columns: minmax(230px, 300px) 1fr;
+  gap: 22px; align-items: start; text-align: left;
+}
+.hc-vitrine { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.hc-vitrine #btn-choisir { width: 100%; }
+/* Le conteneur d'actions du bas devient vide sur cet écran : on le replie. */
+#ecran-classes .actions.centre:empty { display: none; margin: 0; }
+.hc-avatar {
+  display: grid; place-items: center; height: 230px;
+  border-radius: 14px; background: var(--fond-3); border: 1px solid var(--bord);
+}
+.hc-avatar .avatar { height: 190px; width: auto; }
+/* La 3D reprend le cadre de la vitrine, sans le déborder. */
+.hc-avatar.en-3d { height: 230px; }
+
+.hc-texte { min-width: 0; }
+.hero-carte h3 { font-family: var(--f-titre); font-size: 30px; font-weight: 700; margin: 0 0 2px; color: var(--classe); }
+.hc-role { font-size: 12.5px; color: var(--txt-bas); margin: 0 0 12px; }
+.hc-resume { font-size: 14.5px; margin: 0 0 12px; max-width: 62ch; }
+.hc-histoire {
+  font-size: 13.5px; line-height: 1.72; color: var(--txt-moy); margin: 0 0 14px;
+  max-width: 62ch; padding-left: 13px;
+  border-left: 2px solid color-mix(in srgb, var(--classe) 45%, transparent);
+}
+.hc-style { font-size: 13px; color: var(--txt-moy); margin: 0 0 14px; max-width: 62ch; }
+.hc-sorts { justify-content: flex-start; }
+/* Un sort pas encore appris se montre quand même : on choisit une classe pour
+   ce qu'elle deviendra, pas seulement pour ce qu'elle sait au niveau 1. */
+.hc-sort.futur { color: var(--txt-bas); border-style: dashed; }
+.hc-sort.futur i { font-style: normal; font-family: var(--f-chiffre); font-size: 9px; opacity: .8; }
+
+/* --- Les six notes --- */
+.hc-notes {
+  display: grid; gap: 7px; padding: 12px 14px;
+  background: var(--fond-2); border: 1px solid var(--bord); border-radius: 12px;
+}
+.note { display: flex; align-items: center; gap: 8px; cursor: help; }
+.note-nom {
+  flex: 1; font-family: var(--f-chiffre); font-size: 9.5px; letter-spacing: .05em;
+  text-transform: uppercase; color: var(--txt-bas);
+}
+.note-points { display: inline-flex; gap: 3px; }
+.note-points .pt {
+  width: 13px; height: 6px; border-radius: 2px; background: var(--fond-3);
+  border: 1px solid var(--bord);
+}
+.note-points .pt.plein { background: var(--classe); border-color: transparent; }
+/* La difficulté est la seule note où « beaucoup » n'est pas une bonne
+   nouvelle : elle change de couleur pour qu'on ne la lise pas comme un atout. */
+.note.envers .note-points .pt.plein { background: var(--or); }
+.note.envers .note-nom { color: var(--or); opacity: .8; }
+
+@media (max-width: 860px) {
+  .hero-carte { grid-template-columns: 1fr; gap: 14px; }
+  .hc-vitrine { position: static; }
+  .hc-avatar, .hc-avatar.en-3d { height: 172px; }
+  .hc-avatar .avatar { height: 140px; }
+  .hero-carte h3 { font-size: 25px; }
+  .hc-histoire { font-size: 13px; line-height: 1.65; }
+  .hc-notes { grid-template-columns: 1fr 1fr; column-gap: 14px; }
+}
+
+/* ============================================================
+   ÉLÉMENTS
+   Une pastille discrète, colorée par l'élément. Elle doit se lire d'un coup
+   d'œil à côté d'un nom, sans jamais peser plus lourd que le nom lui-même.
+   ============================================================ */
+.badge-elem {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-family: var(--f-chiffre); font-size: 9.5px; letter-spacing: .04em;
+  padding: 2px 8px; border-radius: 100px; vertical-align: middle;
+  color: var(--e); border: 1px solid color-mix(in srgb, var(--e) 45%, transparent);
+  background: color-mix(in srgb, var(--e) 12%, transparent);
+}
+.badge-elem.mini { padding: 1px 5px; font-size: 11px; gap: 0; }
+.jl .elem-efficace { color: var(--vert); font-family: var(--f-chiffre); font-size: 10.5px; }
+.jl .elem-resiste { color: var(--txt-bas); font-family: var(--f-chiffre); font-size: 10.5px; }
+.jl.elem-plus { color: var(--vert); }
+.jl.elem-moins { color: var(--or); }
+.stat-plus { font-style: normal; font-size: 10.5px; color: var(--vert); margin-left: 4px; }
+
+/* ============================================================
+   LA FORGE
+   ============================================================ */
+.pastille-forge {
+  display: inline-grid; place-items: center; min-width: 19px; height: 19px;
+  margin-left: 6px; padding: 0 5px; border-radius: 100px;
+  background: var(--or); color: #1a1408;
+  font-family: var(--f-chiffre); font-size: 11px; font-weight: 700;
+}
+.forge-panneau { display: grid; grid-template-columns: minmax(250px, 320px) 1fr; gap: 18px; align-items: start; }
+.forge-colonne { min-width: 0; }
+.forge-total { font-family: var(--f-chiffre); font-size: 10.5px; color: var(--txt-bas); font-weight: 400; }
+
+.emplacements { display: grid; gap: 7px; }
+.emplacement {
+  position: relative; display: flex; align-items: center; gap: 10px;
+  background: var(--fond-2); border: 1px solid var(--bord);
+  border-left: 3px solid var(--bord); border-radius: 11px; padding: 8px 11px;
+}
+.emplacement.garni { border-left-color: var(--rar); background: var(--fond-3); }
+.emp-med { font-size: 22px; line-height: 1; width: 28px; text-align: center; opacity: .5; }
+.emplacement.garni .emp-med { opacity: 1; }
+.emp-corps { display: flex; flex-direction: column; min-width: 0; }
+.emp-nom { font-size: 13px; }
+.emplacement.garni .emp-nom { color: var(--rar); }
+.emp-detail { font-family: var(--f-chiffre); font-size: 9.5px; color: var(--txt-bas); }
+.emp-retirer {
+  margin-left: auto; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+  background: transparent; border: 1px solid var(--bord); color: var(--txt-bas); font-size: 14px; line-height: 1;
+}
+.emp-retirer:hover { border-color: var(--rouge); color: var(--rouge); }
+.emp-somme {
+  margin: 10px 0 0; font-size: 12px; color: var(--txt-moy); line-height: 1.7;
+  border-top: 1px solid var(--bord); padding-top: 10px;
+}
+.emp-somme b { color: var(--vert); font-family: var(--f-chiffre); }
+
+.palier { margin-bottom: 20px; }
+.palier-titre {
+  display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px;
+  font-family: var(--f-titre); font-size: 16px; color: var(--rar);
+}
+.palier-titre span {
+  font-family: var(--f-chiffre); font-size: 9.5px; letter-spacing: .05em;
+  text-transform: uppercase; color: var(--txt-bas);
+}
+.palier.ferme { opacity: .6; }
+.palier-lot { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 10px; }
+
+.objet-carte {
+  display: flex; flex-direction: column; gap: 7px; padding: 12px;
+  background: var(--fond-2); border: 1px solid var(--bord);
+  border-top: 2px solid var(--rar); border-radius: 12px;
+  transition: border-color .2s ease, transform .2s ease;
+}
+.objet-carte.pret { border-color: color-mix(in srgb, var(--vert) 40%, transparent); }
+.objet-carte.porte { background: linear-gradient(160deg, var(--fond-2), color-mix(in srgb, var(--rar) 12%, transparent)); }
+/* La rareté se voit avant qu'on lise : c'est la convention du genre. */
+.objet-carte.apprenti { --rar: #9aa4bf; }
+.objet-carte.aguerri { --rar: #9fb4ff; }
+.objet-carte.legendaire { --rar: #f0c46a; box-shadow: inset 0 0 30px rgba(240,196,106,.10); }
+
+.oc-tete { display: flex; align-items: center; gap: 9px; }
+.oc-med { font-size: 26px; line-height: 1; }
+.oc-ident { display: flex; flex-direction: column; min-width: 0; }
+.oc-ident b { font-size: 14px; color: var(--rar); }
+.oc-ident i { font-style: normal; font-family: var(--f-chiffre); font-size: 9.5px; color: var(--txt-bas); }
+.oc-possede {
+  margin-left: auto; font-family: var(--f-chiffre); font-size: 10px;
+  color: var(--vert); border: 1px solid color-mix(in srgb, var(--vert) 35%, transparent);
+  border-radius: 100px; padding: 1px 7px;
+}
+.oc-texte { margin: 0; font-size: 12px; color: var(--txt-moy); font-style: italic; }
+.oc-bonus { display: flex; flex-wrap: wrap; gap: 5px; }
+.oc-bonus span {
+  font-family: var(--f-chiffre); font-size: 10px; color: var(--vert);
+  background: rgba(127,212,143,.10); border-radius: 100px; padding: 2px 8px;
+}
+.oc-mats { display: flex; flex-wrap: wrap; gap: 5px; }
+.mat {
+  font-size: 10.5px; padding: 2px 8px; border-radius: 7px;
+  border: 1px solid var(--bord); color: var(--txt-bas); cursor: help;
+}
+.mat b { font-family: var(--f-chiffre); font-weight: 400; }
+.mat.ok { color: var(--vert); border-color: color-mix(in srgb, var(--vert) 30%, transparent); }
+.mat.manque { color: var(--rouge); border-color: color-mix(in srgb, var(--rouge) 26%, transparent); }
+.oc-actions { display: flex; gap: 6px; margin-top: 2px; }
+.oc-btn { flex: 1; font-size: 12px; padding: 7px 10px; }
+.oc-btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+/* Un matériau qui entre dans une recette se distingue du simple trophée. */
+.objet.ingredient { border-color: color-mix(in srgb, var(--or) 30%, transparent); }
+.objet.ingredient .objet-rarete { color: var(--or); }
+
+@media (max-width: 860px) {
+  .forge-panneau { grid-template-columns: 1fr; }
+  .palier-lot { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   CINÉMATIQUE D'ENTRÉE
+   Quatre plans qui s'enchaînent. Chacun n'existe qu'une fois `actif` :
+   le script pose la classe, le CSS s'occupe de tout l'intérieur.
+   ============================================================ */
+.cine { position: absolute; inset: 0; display: grid; place-items: center; }
+.cine-plan {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 26px;
+  opacity: 0; pointer-events: none; padding: 24px; text-align: center;
+  transition: opacity .55s ease;
+}
+.cine-plan.actif { opacity: 1; }
+.cine-texte {
+  margin: 0; font-family: var(--f-titre); font-size: clamp(17px, 3vw, 26px);
+  color: var(--txt); line-height: 1.5; max-width: 22ch;
+}
+.cine-plan.actif .cine-texte { animation: cine-monte 1.1s cubic-bezier(.2,.8,.3,1) both; }
+.cine-texte b { color: var(--or); }
+@keyframes cine-monte {
+  0% { opacity: 0; transform: translateY(14px); letter-spacing: .18em; filter: blur(6px); }
+  100% { opacity: 1; transform: none; letter-spacing: normal; filter: blur(0); }
+}
+
+/* Plan 2 — l'œil. On ne montre jamais le dragon en entier. */
+.cine-oeil-cadre { width: min(74vw, 460px); }
+.cine-oeil { width: 100%; height: auto; filter: drop-shadow(0 0 40px rgba(255,154,92,.45)); }
+.cine-plan.plan-2.actif .oeil-paupiere.haut { animation: paup-haut 1.5s cubic-bezier(.3,.8,.3,1) both; }
+.cine-plan.plan-2.actif .oeil-paupiere.bas { animation: paup-bas 1.5s cubic-bezier(.3,.8,.3,1) both; }
+.cine-plan.plan-2.actif .oeil-pupille { animation: pupille 2.2s ease-in-out both; }
+@keyframes paup-haut { 0% { transform: translateY(56px); } 100% { transform: translateY(0); } }
+@keyframes paup-bas { 0% { transform: translateY(-56px); } 100% { transform: translateY(0); } }
+@keyframes pupille {
+  0% { transform: scaleX(2.6); }
+  55% { transform: scaleX(1); }
+  70% { transform: scaleX(.75) translateX(6px); }
+  100% { transform: scaleX(1); }
+}
+
+/* Plan 3 — les cinq héros s'allument un par un. */
+.cine-heros { display: flex; align-items: flex-end; gap: clamp(6px, 2vw, 22px); }
+.cine-hero { position: relative; opacity: 0; }
+.cine-plan.plan-3.actif .cine-hero { animation: cine-allume .7s cubic-bezier(.2,.9,.3,1) both; }
+.cine-hero .avatar { height: clamp(74px, 15vh, 132px); width: auto; filter: drop-shadow(0 0 16px var(--e)); }
+.cine-elem {
+  position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%);
+  font-size: 15px; filter: drop-shadow(0 0 6px var(--e));
+}
+@keyframes cine-allume {
+  0% { opacity: 0; transform: translateY(18px) scale(.9); filter: brightness(3); }
+  60% { opacity: 1; filter: brightness(1.6); }
+  100% { opacity: 1; transform: none; filter: brightness(1); }
+}
+
+/* Plan 4 — le titre, avec l'onde qui le pose. */
+.cine-titre {
+  margin: 0; font-family: var(--f-titre); font-weight: 700;
+  font-size: clamp(48px, 13vw, 128px); letter-spacing: .04em; color: var(--txt);
+  text-shadow: 0 0 44px rgba(240,196,106,.5);
+}
+.cine-plan.plan-4.actif .cine-titre { animation: cine-titre 1s cubic-bezier(.15,.9,.2,1) both; }
+@keyframes cine-titre {
+  0% { opacity: 0; transform: scale(1.55); filter: blur(14px); }
+  55% { opacity: 1; transform: scale(.97); filter: blur(0); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.cine-sous { margin: 8px 0 0; font-size: clamp(13px, 2vw, 17px); color: var(--txt-moy); }
+.cine-plan.plan-4.actif .cine-sous { animation: cine-monte .9s .45s cubic-bezier(.2,.8,.3,1) both; }
+.cine-onde {
+  position: absolute; width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid var(--or); opacity: 0;
+}
+.cine-plan.plan-4.actif .cine-onde { animation: cine-onde 1.1s .1s cubic-bezier(.1,.8,.2,1) both; }
+@keyframes cine-onde {
+  0% { opacity: .9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(58); }
+}
+
+/* ============================================================
+   CINÉMATIQUE DE FORGE
+   Les matériaux convergent, l'enclume frappe, l'objet paraît. On montre ce
+   qu'on donne autant que ce qu'on reçoit — sinon l'échange ne se lit pas.
+   ============================================================ */
+.forge-voile {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
+  background: radial-gradient(ellipse at 50% 50%, rgba(12,8,4,.86), rgba(5,6,11,.96));
+  animation: forge-entre .28s ease both; cursor: pointer;
+}
+.forge-voile.sortie { animation: forge-sort .3s ease both; }
+@keyframes forge-entre { from { opacity: 0; } }
+@keyframes forge-sort { to { opacity: 0; } }
+
+.forge-scene { position: relative; display: grid; place-items: center; padding: 20px; }
+.forge-materiaux { position: absolute; inset: 0; display: grid; place-items: center; }
+.forge-mat {
+  position: absolute; display: inline-flex; align-items: center; gap: 3px;
+  font-size: 26px; animation: forge-converge 1s cubic-bezier(.55,0,.3,1) both;
+}
+.forge-mat b { font-family: var(--f-chiffre); font-size: 11px; color: var(--txt-moy); font-weight: 400; }
+@keyframes forge-converge {
+  0% { opacity: 0; transform: rotate(var(--a)) translateX(230px) rotate(calc(-1 * var(--a))) scale(1.1); }
+  25% { opacity: 1; }
+  85% { opacity: 1; transform: rotate(var(--a)) translateX(30px) rotate(calc(-1 * var(--a))) scale(.7); }
+  100% { opacity: 0; transform: none; scale: .3; }
+}
+
+.forge-enclume { position: absolute; width: 0; height: 0; }
+.forge-choc {
+  position: absolute; left: -60px; top: -60px; width: 120px; height: 120px;
+  border-radius: 50%; background: radial-gradient(circle, #fff, var(--rar) 40%, transparent 70%);
+  opacity: 0; animation: forge-frappe .5s 1s ease-out both;
+}
+@keyframes forge-frappe {
+  0% { opacity: 0; transform: scale(.2); }
+  30% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0; transform: scale(1.9); }
+}
+
+.forge-objet {
+  position: relative; text-align: center; max-width: 340px;
+  padding: 22px 26px; border-radius: 18px;
+  background: linear-gradient(170deg, rgba(27,34,55,.95), rgba(11,14,23,.95));
+  border: 1px solid color-mix(in srgb, var(--rar) 55%, transparent);
+  box-shadow: 0 0 60px color-mix(in srgb, var(--rar) 26%, transparent);
+  animation: forge-revele .7s 1.25s cubic-bezier(.2,.9,.25,1) both;
+}
+@keyframes forge-revele {
+  0% { opacity: 0; transform: scale(.7) translateY(16px); filter: blur(10px); }
+  60% { opacity: 1; transform: scale(1.04); filter: blur(0); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.forge-med {
+  font-size: 62px; line-height: 1;
+  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--rar) 70%, transparent));
+}
+.forge-objet h3 { margin: 8px 0 2px; font-family: var(--f-titre); font-size: 24px; color: var(--rar); }
+.forge-palier {
+  margin: 0 0 10px; font-family: var(--f-chiffre); font-size: 10px;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--txt-bas);
+}
+.forge-texte { margin: 0 0 12px; font-size: 13px; color: var(--txt-moy); font-style: italic; }
+.forge-bonus { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+.forge-bonus span {
+  font-family: var(--f-chiffre); font-size: 11px; color: var(--vert);
+  background: rgba(127,212,143,.12); border-radius: 100px; padding: 3px 10px;
+}
+
+/* ============================================================
+   LES HÉROS — leur élément, en mouvement
+   Le dessin est dans `avatars.js` ; ici vit ce qui bouge. Chaque personnage
+   respire, son aura pulse, et ses particules suivent la logique de son
+   élément : les braises montent, les feuilles tombent, les cailloux flottent,
+   le vent file, la foudre clignote sans prévenir.
+   Tout se coupe proprement avec `prefers-reduced-motion`.
+   ============================================================ */
+.avatar { overflow: visible; }
+.avatar .av-aura { animation: av-souffle 4.5s ease-in-out infinite; transform-origin: 50px 60px; }
+@keyframes av-souffle {
+  0%, 100% { opacity: .5; transform: scale(1); }
+  50% { opacity: .85; transform: scale(1.07); }
+}
+/* Le regard : la seule chose vivante d'une silhouette immobile. */
+.avatar .av-oeil { animation: av-regard 5.5s ease-in-out infinite; }
+@keyframes av-regard { 0%, 92%, 100% { opacity: 1; } 95% { opacity: .15; } }
+
+.avatar .part { transform-box: fill-box; transform-origin: center; }
+
+/* --- Rigel, Herbe : ce qui pousse retombe --- */
+.av-rigel .feuille { animation: av-feuille 6s ease-in-out infinite; }
+.av-rigel .f2 { animation-duration: 7.5s; animation-delay: -2s; }
+.av-rigel .f3 { animation-duration: 6.8s; animation-delay: -4s; }
+@keyframes av-feuille {
+  0% { opacity: 0; transform: translate(0, -14px) rotate(0deg); }
+  20% { opacity: .95; }
+  100% { opacity: 0; transform: translate(-7px, 22px) rotate(-160deg); }
+}
+.av-rigel .p1, .av-rigel .p2 { animation: av-pousse 5s ease-in-out infinite; }
+.av-rigel .p2 { animation-delay: -2.5s; }
+@keyframes av-pousse {
+  0%, 100% { opacity: .75; transform: scale(.9); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+/* --- Amaron, Terre : rien ne tombe, tout flotte lentement --- */
+.av-amaron .caillou { animation: av-caillou 7s ease-in-out infinite; }
+.av-amaron .c2 { animation-duration: 8.5s; animation-delay: -3s; }
+.av-amaron .c3 { animation-duration: 6.2s; animation-delay: -5s; }
+@keyframes av-caillou {
+  0%, 100% { opacity: .35; transform: translateY(4px) rotate(0deg); }
+  50% { opacity: .9; transform: translateY(-8px) rotate(28deg); }
+}
+/* Les fissures respirent : quelque chose brûle encore dessous. */
+.av-amaron .av-faille { animation: av-braise-interne 3.6s ease-in-out infinite; }
+@keyframes av-braise-interne {
+  0%, 100% { opacity: .55; stroke-width: 1.3; }
+  50% { opacity: 1; stroke-width: 2; }
+}
+
+/* --- Saka, Vent : tout part dans le même sens --- */
+.av-saka .souffle { animation: av-souffle-file 3.4s ease-in-out infinite; }
+.av-saka .s2 { animation-duration: 4.2s; animation-delay: -1.4s; }
+.av-saka .s3 { animation-duration: 3.8s; animation-delay: -2.2s; }
+@keyframes av-souffle-file {
+  0% { opacity: 0; transform: translateX(-10px); }
+  35% { opacity: .9; }
+  100% { opacity: 0; transform: translateX(14px); }
+}
+.av-saka .av-echarpe { animation: av-echarpe 4.5s ease-in-out infinite; transform-origin: 62px 46px; }
+@keyframes av-echarpe {
+  0%, 100% { transform: rotate(-2deg) translateX(0); }
+  50% { transform: rotate(3deg) translateX(3px); }
+}
+
+/* --- Abdi, Feu : ça monte, toujours --- */
+.av-abdi .braise { animation: av-braise 4s ease-in infinite; }
+.av-abdi .b2 { animation-duration: 5.2s; animation-delay: -1.6s; }
+.av-abdi .b3 { animation-duration: 3.4s; animation-delay: -2.6s; }
+.av-abdi .b4 { animation-duration: 4.6s; animation-delay: -3.4s; }
+@keyframes av-braise {
+  0% { opacity: 0; transform: translateY(6px) scale(.6); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-40px) scale(.3); }
+}
+.av-abdi .av-gemme { animation: av-gemme 2.8s ease-in-out infinite; }
+@keyframes av-gemme {
+  0%, 100% { opacity: .85; filter: none; }
+  50% { opacity: 1; filter: drop-shadow(0 0 6px #ff9a5c); }
+}
+.av-abdi .av-ourlet { animation: av-braise-interne 3s ease-in-out infinite; }
+
+/* --- Flask, Électrique : rien de régulier, tout par à-coups --- */
+.av-flask .arc { animation: av-arc 2.6s steps(1, end) infinite; }
+.av-flask .a2 { animation-duration: 3.4s; animation-delay: -1.1s; }
+.av-flask .a3 { animation-duration: 2.1s; animation-delay: -1.7s; }
+@keyframes av-arc {
+  0%, 78%, 86%, 100% { opacity: 0; }
+  80%, 84% { opacity: 1; }
+}
+.av-flask .av-oeil { animation: av-oeil-flask 2.6s steps(1, end) infinite; }
+@keyframes av-oeil-flask {
+  0%, 100% { opacity: .85; }
+  80%, 84% { opacity: 1; filter: drop-shadow(0 0 5px #ffe08a); }
+}
+
+/* Le monstre reçoit un halo de son élément : dans l'arène, on doit lire son
+   type sans chercher la pastille. */
+.monstre-emoji { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--e, transparent) 65%, transparent)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar *, .monstre-emoji { animation: none !important; }
+}
+
+/* ============================================================
+   LE TYPE D'UNE ATTAQUE
+   Sur le bouton de sort : son élément, et ce qu'il vaut contre l'ennemi
+   présent. C'est l'information qui fait choisir — pas une décoration.
+   ============================================================ */
+.sort { position: relative; }
+.sort-nom { display: flex; align-items: center; gap: 6px; }
+.sort-elem {
+  display: inline-flex; align-items: center; gap: 3px; font-style: normal;
+  font-size: 12px; padding: 1px 6px; border-radius: 100px;
+  border: 1px solid color-mix(in srgb, var(--e) 45%, transparent);
+  background: color-mix(in srgb, var(--e) 14%, transparent);
+}
+.sort-elem b { font-family: var(--f-chiffre); font-size: 8.5px; font-weight: 400; color: var(--e); }
+/* Le bouton entier prend le parti du verdict : on le voit avant de lire. */
+.sort.efficace { border-color: color-mix(in srgb, var(--vert) 55%, transparent); }
+.sort.efficace::after {
+  content: "efficace"; position: absolute; top: 6px; right: 8px;
+  font-family: var(--f-chiffre); font-size: 8.5px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--vert);
+}
+.sort.resiste { opacity: .78; }
+.sort.resiste::after {
+  content: "résiste"; position: absolute; top: 6px; right: 8px;
+  font-family: var(--f-chiffre); font-size: 8.5px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--txt-bas);
+}
+.sf-elem {
+  font-style: normal; font-size: 11px; padding: 0 4px; border-radius: 100px;
+  background: color-mix(in srgb, var(--e) 16%, transparent);
+}
+
+/* ============================================================
+   APPLICATION MOBILE
+   Le jeu tournait déjà dans un navigateur de téléphone ; une application
+   installée est autre chose. Trois différences qui se voient tout de suite :
+   l'encoche, le pouce, et le fait qu'un appui long ne doit pas sélectionner
+   du texte comme sur une page web.
+   ============================================================ */
+
+/* La zone sûre : on dessine sous la barre d'état et sous la barre d'accueil,
+   mais aucun contenu ne s'y perd. */
+body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
+  /* Pas de rebond élastique au bout d'une liste : c'est le tic qui trahit
+     une page web déguisée en application. */
+  overscroll-behavior-y: none;
+}
+
+/* En application, l'interface est un outil : on ne sélectionne pas son texte
+   par accident, et on ne fait pas apparaître le menu « copier » sur un sort.
+   Le journal de combat reste sélectionnable — on peut vouloir le relire. */
+@media (display-mode: standalone) {
+  body { user-select: none; -webkit-user-select: none; }
+  .journal, .journal * { user-select: text; -webkit-user-select: text; }
+  /* La bannière de titre mange un tiers de l'écran sur un téléphone : en
+     application, le nom du jeu est déjà sur l'icône qu'on vient de toucher. */
+  .entete { padding: 10px 16px 2px; }
+  .entete h1 { font-size: 26px; }
+  .entete .sous { display: none; }
+}
+
+/* Le halo bleu de sélection au toucher, remplacé par notre propre retour. */
+button, .lieu, .sort, .compagnon, .objet-carte { -webkit-tap-highlight-color: transparent; }
+button:active, .lieu:active, .sort:active { transform: scale(.97); }
+
+@media (pointer: coarse) {
+  /* 44 px : la cible tactile en dessous de laquelle on rate un bouton sur
+     deux. Elle s'applique à tout ce qui se touche pendant un combat. */
+  .btn, .sort, .oc-btn, .cm-btn, .fleche, .onglet, .puce, .emp-retirer {
+    min-height: 44px;
+  }
+  .puce { width: 14px; height: 14px; min-height: 0; }
+  .sorts { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sort { padding: 10px 12px; }
+  .sort-txt { display: none; }          /* l'effet chiffré suffit sur petit écran */
+  .emp-retirer { min-width: 44px; }
+
+  /* Le pouce atteint le bas de l'écran, pas le haut : les actions de fin de
+     combat viennent à lui. */
+  #ecran-combat .actions { position: sticky; bottom: 0; padding-bottom: 8px; }
+
+  /* Survol impossible au doigt : ce qui n'était visible qu'au survol doit
+     l'être en permanence. */
+  .lieu:hover, .compagnon:hover, .carte-monstre:hover { transform: none; }
+}
+
+/* Écran de téléphone en hauteur : la carte du monde reste jouable au pouce. */
+@media (max-width: 560px) {
+  .scene { padding: 0 12px 20px; }
+  .carte-cadre { min-height: 0; padding: 8px; }
+  .carte-plan { gap: 7px; }
+  .lieu-vue { height: 46px; }
+  .forge-panneau { gap: 12px; }
+  .hero-carte { padding: 12px; }
+  .journal { height: 120px; }
+  .cine-heros { gap: 4px; }
+}
+
+/* Mode paysage sur téléphone : la hauteur devient la ressource rare. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .entete { display: none; }
+  .journal { height: 82px; }
+  .arene { padding: 8px 10px; }
+  .combattant .avatar { height: 62px; }
+  .cine-oeil-cadre { width: min(40vw, 320px); }
+}
+
+/* Le grimoire devient une barre à composer : chaque sort est un bouton, et
+   ceux qu'on emporte se détachent nettement. Avec vingt-quatre sorts, il faut
+   pouvoir répondre « lesquels ai-je sur moi ? » en un coup d'œil. */
+.sort-fiche {
+  width: 100%; text-align: left; cursor: pointer; font-family: inherit;
+  color: var(--txt); transition: border-color .2s ease, background .2s ease, transform .15s ease;
+}
+.sort-fiche:hover { border-color: var(--e, var(--bord-fort)); transform: translateY(-2px); }
+.sort-fiche.emporte {
+  background: linear-gradient(140deg, var(--fond-3), color-mix(in srgb, var(--e, #fff) 16%, transparent));
+  border-color: color-mix(in srgb, var(--e, #fff) 55%, transparent);
+}
+.sort-fiche.emporte .sf-tete b::before { content: "▸ "; color: var(--e); }
+.sf-niveau { font-style: normal; font-family: var(--f-chiffre); font-size: 9px; color: var(--txt-bas); }
+.grimoire-aide { grid-column: 1 / -1; margin: 0 0 4px; font-size: 12.5px; color: var(--txt-moy); }

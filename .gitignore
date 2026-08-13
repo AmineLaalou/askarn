@@ -1,0 +1,21 @@
+# Dépendances : elles se réinstallent avec `npm install`.
+node_modules/
+
+# Secrets et données de joueurs — ne doivent JAMAIS partir sur GitHub.
+# `serveur/.env` contient les clés (JWT, OAuth) et `serveur/donnees/` la base
+# SQLite, c'est-à-dire des emails et des mots de passe hachés.
+.env
+.env.*
+!.env.example
+serveur/donnees/
+
+# Projets natifs produits par Capacitor : régénérés par `npx cap add`.
+/ios/
+/android/
+
+# Outillage local et bricoles de système.
+.claude/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

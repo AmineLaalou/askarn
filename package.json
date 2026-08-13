@@ -1,0 +1,25 @@
+{
+  "name": "askarn",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ASKARN — jeu de rôle au tour par tour. Cinq héros, cinq éléments, une forge et un roi des dragons.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "equilibrage": "node test-equilibrage.js",
+    "grimoire": "node outils/grimoire.js",
+    "icones": "node outils/icones.js",
+    "serveur": "npm start --prefix serveur",
+    "mobile:ajouter": "npx cap add ios && npx cap add android",
+    "mobile:sync": "npx cap sync",
+    "mobile:ios": "npx cap open ios",
+    "mobile:android": "npx cap open android"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/ios": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  }
+}

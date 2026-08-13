@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<!-- viewport-fit=cover : on dessine sous l'encoche, et on récupère la zone
+     sûre en CSS. maximum-scale empêche le zoom involontaire au double-tap. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0b0e17" />
+<meta name="color-scheme" content="dark" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="ASKARN" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png" />
+<link rel="icon" href="icones/icone-192.png" sizes="192x192" />
+<title>ASKARN — Qui vaincra Asablok, le roi des dragons ?</title>
+<meta name="description" content="ASKARN — jeu de rôle au tour par tour. Cinq héros, quatre sorts chacun, et un dragon au bout du chemin." />
+<link rel="stylesheet" href="css/style.css?v=14" />
+</head>
+<body>
+
+<!-- INTRO — 5 s de combat, avec les héros du jeu -->
+<div id="intro" class="intro">
+  <div class="intro-scene">
+    <div class="intro-perso gauche" id="intro-g"></div>
+    <div class="intro-fx" id="intro-fx"></div>
+    <div class="intro-perso droite" id="intro-d"></div>
+  </div>
+  <div class="intro-titre">
+    <h1>ASKARN</h1>
+    <p>Qui vaincra <b>Asablok</b>, le roi des dragons ?</p>
+  </div>
+  <button type="button" class="intro-skip" id="intro-skip">Passer</button>
+</div>
+
+<header class="entete">
+  <h1>ASKARN</h1>
+  <p class="sous">Qui vaincra <b>Asablok</b>, le roi des dragons ?</p>
+</header>
+
+<main class="scene">
+
+  <!-- ÉCRAN 0 — CONNEXION -->
+  <section id="ecran-connexion" class="ecran">
+    <div class="connexion">
+      <h2>Garde ta progression</h2>
+      <p class="aide">Crée un compte pour retrouver ton héros sur n'importe quel appareil. Tu peux aussi jouer tout de suite — ta partie restera alors sur ce navigateur.</p>
+
+      <div class="social" id="social">
+        <button type="button" class="btn-social google" data-f="google">
+          <span class="si">G</span> Continuer avec Google
+        </button>
+        <button type="button" class="btn-social facebook" data-f="facebook">
+          <span class="si">f</span> Continuer avec Facebook
+        </button>
+        <button type="button" class="btn-social instagram" data-f="instagram">
+          <span class="si">◉</span> Continuer avec Instagram
+        </button>
+      </div>
+
+      <div class="separateur"><span>ou par email</span></div>
+
+      <div class="onglets">
+        <button type="button" class="onglet on" id="ong-connexion">J'ai un compte</button>
+        <button type="button" class="onglet" id="ong-inscription">Créer un compte</button>
+      </div>
+
+      <form id="form-compte" novalidate>
+        <label class="champ" id="champ-pseudo" hidden>
+          <span>Pseudo</span>
+          <input type="text" id="f-pseudo" autocomplete="nickname" maxlength="40" />
+        </label>
+        <label class="champ">
+          <span>Email</span>
+          <input type="email" id="f-email" autocomplete="email" required />
+        </label>
+        <label class="champ">
+          <span>Mot de passe</span>
+          <input type="password" id="f-mdp" autocomplete="current-password" required />
+        </label>
+        <p class="erreur" id="f-erreur" hidden></p>
+        <button type="submit" class="btn grand" id="f-valider">Se connecter</button>
+      </form>
+
+      <button type="button" class="lien sans-compte" id="btn-invite">Jouer sans compte →</button>
+      <p class="note-serveur" id="note-serveur" hidden>
+        Serveur de comptes injoignable — tu peux jouer hors ligne, ta partie restera sur cet appareil.
+      </p>
+    </div>
+  </section>
+
+  <!-- ÉCRAN 1 — CHOIX DE LA CLASSE -->
+  <section id="ecran-classes" class="ecran actif">
+    <h2>Choisis ton héros</h2>
+    <p class="aide">Cinq façons de jouer, aucune mauvaise. Les caractéristiques sont tirées au sort dans une fourchette : ton personnage ne ressemblera à aucun autre.</p>
+
+    <div class="carrousel">
+      <button type="button" class="fleche" id="prec" aria-label="Héros précédent">‹</button>
+      <div class="carrousel-scene" id="carrousel-scene"></div>
+      <button type="button" class="fleche" id="suiv" aria-label="Héros suivant">›</button>
+    </div>
+    <div class="puces" id="puces"></div>
+  </section>
+
+  <!-- ÉCRAN 2 — FICHE DE PERSONNAGE -->
+  <section id="ecran-fiche" class="ecran">
+    <div class="fiche">
+      <div class="fiche-gauche">
+        <div class="avatar-cadre" id="avatar-cadre"></div>
+        <h2 id="perso-nom">—</h2>
+        <p class="perso-classe" id="perso-classe">—</p>
+        <div class="niveau-bloc">
+          <span class="niv" id="perso-niveau">Niveau 1</span>
+          <div class="xp-piste"><div class="xp-remplie" id="xp-remplie"></div></div>
+          <span class="xp-txt" id="xp-txt">0 / 100 XP</span>
+        </div>
+      </div>
+
+      <div class="fiche-droite">
+        <div class="bandeau-compte" id="bandeau-compte"></div>
+        <div class="points-libres" id="points-libres" hidden>
+          <strong id="points-nb">0</strong> point(s) à répartir
+        </div>
+        <div class="stats" id="stats"></div>
+        <div class="derives" id="derives"></div>
+        <div class="progression-bloc">
+          <h3 class="bloc-titre">Progression</h3>
+          <div class="progression" id="progression"></div>
+        </div>
+
+        <div class="grimoire-bloc">
+          <h3 class="bloc-titre">Grimoire <span class="grimoire-compte" id="grimoire-compte"></span></h3>
+          <div class="grimoire" id="grimoire"></div>
+        </div>
+
+        <div class="equipe-bloc">
+          <h3 class="bloc-titre">Équipe <span class="equipe-compte" id="equipe-compte"></span></h3>
+          <div class="equipe" id="equipe"></div>
+        </div>
+
+        <div class="sac-bloc">
+          <h3 class="bloc-titre">Sac <span class="sac-compte" id="sac-compte"></span></h3>
+          <div class="sac" id="sac"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn grand" id="btn-aventure">Partir à l'aventure</button>
+      <button type="button" class="btn grand fantome" id="btn-forge">🔨 La Forge <span class="pastille-forge" id="forge-pastille" hidden></span></button>
+    </div>
+  </section>
+
+  <!-- ÉCRAN 2 bis — LA FORGE : ce qu'on porte, et ce qu'on peut fabriquer -->
+  <section id="ecran-forge" class="ecran">
+    <h2>La Forge</h2>
+    <p class="aide">Tout ce que lâchent les créatures sert à quelque chose. Huit emplacements, un seul objet dans chacun — c'est le choix qui compte, pas l'accumulation.</p>
+
+    <div class="forge-panneau">
+      <div class="forge-colonne">
+        <h3 class="bloc-titre">Équipement <span class="forge-total" id="forge-total"></span></h3>
+        <div class="emplacements" id="emplacements"></div>
+      </div>
+
+      <div class="forge-colonne large">
+        <h3 class="bloc-titre">Recettes <span class="forge-total" id="recettes-total"></span></h3>
+        <div class="recettes" id="recettes"></div>
+      </div>
+    </div>
+
+    <button type="button" class="btn fantome" id="btn-forge-retour">← Retour à la fiche</button>
+  </section>
+
+  <!-- ÉCRAN 3 — CARTE DU MONDE -->
+  <section id="ecran-carte" class="ecran">
+    <h2>Les terres d'Askarn</h2>
+    <p class="aide">Cinq régions à franchir — une région est franchie quand chacune de ses créatures est tombée au moins une fois. Au bout du chemin s'ouvrent les quatre terres de butin.</p>
+
+    <div class="carte-cadre">
+      <div class="carte-plan" id="carte-plan"></div>
+    </div>
+
+    <p class="carte-etat" id="carte-etat" aria-live="polite"></p>
+
+    <div class="carte-legende">
+      <span><i class="pastille-legende ouvert"></i> ouvert</span>
+      <span><i class="pastille-legende franchi"></i> franchi</span>
+      <span><i class="pastille-legende verrouille"></i> verrouillé</span>
+      <span><i class="pastille-legende butin"></i> terre de butin</span>
+    </div>
+
+    <button type="button" class="btn fantome" id="btn-retour-fiche">Retour à la fiche</button>
+  </section>
+
+  <!-- ÉCRAN 3 bis — UNE RÉGION -->
+  <section id="ecran-region" class="ecran">
+    <div class="region-tete" id="region-tete"></div>
+    <div class="grille-monstres" id="grille-monstres"></div>
+    <button type="button" class="btn fantome" id="btn-retour-carte">← Retour à la carte</button>
+  </section>
+
+  <!-- ÉCRAN 4 — COMBAT -->
+  <section id="ecran-combat" class="ecran">
+    <div class="arene">
+      <div class="combattant" id="c-joueur">
+        <div class="avatar-cadre" id="av-joueur"></div>
+        <div class="nom" id="nom-joueur">—</div>
+        <div class="pv-piste"><div class="pv-remplie" id="pv-joueur"></div></div>
+        <div class="pv-txt" id="pvtxt-joueur">—</div>
+        <div class="pastilles" id="boosts-joueur"></div>
+      </div>
+
+      <div class="versus" id="versus">⚔</div>
+      <div class="fx" id="fx" aria-hidden="true"></div>
+
+      <div class="combattant" id="c-ennemi">
+        <div class="avatar-cadre" id="av-ennemi"></div>
+        <div class="nom" id="nom-ennemi">—</div>
+        <div class="pv-piste"><div class="pv-remplie ennemi" id="pv-ennemi"></div></div>
+        <div class="pv-txt" id="pvtxt-ennemi">—</div>
+        <div class="pastilles" id="boosts-ennemi"></div>
+      </div>
+    </div>
+
+    <!-- Les compagnons : ils agissent seuls, on suit leur état sans les piloter -->
+    <div class="allies" id="allies" hidden></div>
+
+    <div class="sorts" id="sorts"></div>
+
+    <div class="journal" id="journal" aria-live="polite"></div>
+
+    <div class="actions">
+      <button type="button" class="btn" id="btn-suite" hidden>Continuer</button>
+      <button type="button" class="btn fantome" id="btn-suite-fiche" hidden>Répartir mes points</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="pied">
+  <details class="reglages">
+    <summary>Réglages</summary>
+    <p>Ta partie est enregistrée automatiquement dans ce navigateur.</p>
+    <div class="reglages-actions">
+      <button type="button" class="lien" id="btn-recommencer">Changer de héros</button>
+      <button type="button" class="lien danger" id="btn-effacer">Effacer ma partie</button>
+    </div>
+  </details>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/compte.js?v=14"></script>
+<script src="js/elements.js?v=14"></script>
+<script src="js/objets.js?v=14"></script>
+<script src="js/sorts.js?v=14"></script>
+<script src="js/classes.js?v=14"></script>
+<script src="js/combat.js?v=14"></script>
+<script src="js/geographie.js?v=14"></script>
+<script src="js/monde.js?v=14"></script>
+<script src="js/avatars.js?v=14"></script>
+<script src="js/decors.js?v=14"></script>
+<script src="js/effets.js?v=14"></script>
+<script src="js/perso3d.js?v=14"></script>
+<script src="js/cinema.js?v=14"></script>
+<script src="js/jeu.js?v=14"></script>
+<script>
+  /* Installation hors ligne. Sans serveur (double-clic sur index.html), le
+     protocole file:// interdit les service workers : on n'essaie même pas,
+     plutôt que de remplir la console d'erreurs. */
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>

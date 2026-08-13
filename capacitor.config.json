@@ -1,0 +1,34 @@
+{
+  "appId": "com.askarn.jeu",
+  "appName": "ASKARN",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#0b0e17",
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#0b0e17",
+    "limitsNavigationsToAppBoundDomains": true
+  },
+  "android": {
+    "backgroundColor": "#0b0e17",
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 600,
+      "backgroundColor": "#0b0e17",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0b0e17",
+      "overlaysWebView": true
+    }
+  }
+}
