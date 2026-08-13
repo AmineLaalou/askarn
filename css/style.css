@@ -1708,3 +1708,7 @@ button:active, .lieu:active, .sort:active { transform: scale(.97); }
 .sort-fiche.emporte .sf-tete b::before { content: "▸ "; color: var(--e); }
 .sf-niveau { font-style: normal; font-family: var(--f-chiffre); font-size: 9px; color: var(--txt-bas); }
 .grimoire-aide { grid-column: 1 / -1; margin: 0 0 4px; font-size: 12.5px; color: var(--txt-moy); }
+
+/* Sans serveur de comptes, on remplace le bouton par une explication : mieux
+   vaut une phrase honnête qu'un bouton qui ne mène nulle part. */
+.bc-note { margin-left: auto; font-size: 11.5px; color: var(--txt-bas); }

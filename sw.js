@@ -16,27 +16,27 @@
    Le CDN de Three.js n'est pas mis en cache : il est déjà optionnel, et le jeu
    retombe sur ses silhouettes SVG quand il manque. */
 
-const VERSION = "askarn-v14";
+const VERSION = "askarn-v15";
 
 const FICHIERS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/style.css?v=14",
-  "./js/compte.js?v=14",
-  "./js/elements.js?v=14",
-  "./js/objets.js?v=14",
-  "./js/sorts.js?v=14",
-  "./js/classes.js?v=14",
-  "./js/combat.js?v=14",
-  "./js/geographie.js?v=14",
-  "./js/monde.js?v=14",
-  "./js/avatars.js?v=14",
-  "./js/decors.js?v=14",
-  "./js/effets.js?v=14",
-  "./js/perso3d.js?v=14",
-  "./js/cinema.js?v=14",
-  "./js/jeu.js?v=14",
+  "./css/style.css?v=15",
+  "./js/compte.js?v=15",
+  "./js/elements.js?v=15",
+  "./js/objets.js?v=15",
+  "./js/sorts.js?v=15",
+  "./js/classes.js?v=15",
+  "./js/combat.js?v=15",
+  "./js/geographie.js?v=15",
+  "./js/monde.js?v=15",
+  "./js/avatars.js?v=15",
+  "./js/decors.js?v=15",
+  "./js/effets.js?v=15",
+  "./js/perso3d.js?v=15",
+  "./js/cinema.js?v=15",
+  "./js/jeu.js?v=15",
   "./icones/icone-192.png",
   "./icones/icone-512.png",
   "./icones/apple-touch-icon.png"

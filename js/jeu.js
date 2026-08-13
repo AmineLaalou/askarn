@@ -28,6 +28,8 @@
 
   let perso = null;
   let ennemi = null;
+  // Le serveur de comptes répond-il ? Décide si l'on propose la connexion.
+  let serveurPresent = false;
   let animation = null;
 
   /* ---------- Écrans ---------- */
@@ -181,10 +183,15 @@
         rendreBandeauCompte();
       });
     } else {
+      /* Sans serveur, on ne propose pas de créer un compte : le bouton
+         mènerait à un formulaire mort. On dit simplement où vit la partie. */
       b.innerHTML = `
         <span class="bc-etat hors-ligne">Partie locale, sur cet appareil</span>
-        <button type="button" class="lien" id="btn-vers-connexion">Créer un compte</button>`;
-      b.querySelector("#btn-vers-connexion").addEventListener("click", () => {
+        ${serveurPresent
+          ? `<button type="button" class="lien" id="btn-vers-connexion">Créer un compte</button>`
+          : `<span class="bc-note">La sauvegarde en ligne n'est pas activée sur cette version.</span>`}`;
+      const vers = b.querySelector("#btn-vers-connexion");
+      if (vers) vers.addEventListener("click", () => {
         montrer("ecran-connexion");
         preparerConnexion();
       });
@@ -1245,6 +1252,20 @@
     await Compte.rafraichir();
 
     if (Compte.joueur) return entrerDansLeJeu();   // déjà connecté : on enchaîne
+
+    /* Pas de serveur de comptes ? On entre directement dans le jeu.
+
+       Déployé en pages statiques — GitHub Pages, Cloudflare — il n'y a pas de
+       serveur Node derrière : la connexion ne peut pas fonctionner. Accueillir
+       un visiteur avec un formulaire grisé, c'est lui montrer une porte fermée
+       avant de lui montrer le jeu. La connexion n'apparaît donc que si elle
+       est réellement disponible ; sinon la partie vit dans le navigateur,
+       exactement comme au double-clic sur `index.html`.
+
+       Le retour d'une connexion sociale (`?authErreur=`) fait exception : si
+       le joueur revient d'un aller-retour raté, il faut lui dire pourquoi. */
+    serveurPresent = await Compte.serveurDispo();
+    if (!serveurPresent && !souci) return entrerDansLeJeu();
 
     montrer("ecran-connexion");
     await preparerConnexion();
